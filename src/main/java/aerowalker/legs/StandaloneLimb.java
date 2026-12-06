@@ -88,12 +88,12 @@ public final class StandaloneLimb {
    LAST_TICK.remove(joint);RETRY.remove(joint);tick(joint);
    if(!LIVE.containsKey(joint)){
 
-    try{SimAssemblyHelper.disassembleSubLevel(level,child,anchor,pos,Rotation.NONE,false);NativeHoneyGlue.restore(level,savedGlue,pos);joint.getPersistentData().remove(KEY);joint.setChild(null,null,mount);joint.setChanged();joint.sendData();RETRY.remove(joint);say(player,"Native hinge could not be created. Limb restored to its blocks.");}
-    catch(RuntimeException rollback){say(player,"Native hinge creation and rollback failed. Do not remove this hinge; restore the test world backup.");}
+    try{SimAssemblyHelper.disassembleSubLevel(level,child,anchor,pos,Rotation.NONE,false);NativeHoneyGlue.restore(level,savedGlue,pos);joint.getPersistentData().remove(KEY);joint.setChild(null,null,mount);joint.setChanged();joint.sendData();RETRY.remove(joint);say(player,"Hinge assembly failed. Limb restored to blocks.");}
+    catch(RuntimeException rollback){say(player,"Hinge assembly failed and the limb could not be restored. Do not remove this hinge; restore a world backup.");}
     return false;
    }
-   if(announce)say(player,OffsetterSettings.isOffsetter(joint)?"Fixed offset assembled.":"Limb simulated. Use the Tuner to adjust it.");return true;
-  }catch(RuntimeException ex){say(player,"Limb assembly could not finish: "+ex.getMessage());return false;}
+   if(announce)say(player,OffsetterSettings.isOffsetter(joint)?"Fixed offset assembled.":"Limb assembled. Use the Tuner to adjust it.");return true;
+  }catch(RuntimeException ex){say(player,"Limb assembly failed: "+ex.getMessage());return false;}
  }
 
  public static boolean retargetOffset(LegJointBlockEntity joint,OffsetRotation rotation){
@@ -147,7 +147,7 @@ public final class StandaloneLimb {
    }catch(RuntimeException ex){return;}
   }
   var request=RETURNS.get(joint);
-  if(request!=null&&tick>request.until){RETURNS.remove(joint);say(level.getServer().getPlayerList().getPlayer(request.player),"Limb could not return to its rest position; left assembled.");request=null;}
+  if(request!=null&&tick>request.until){RETURNS.remove(joint);say(level.getServer().getPlayerList().getPlayer(request.player),"Limb could not safely disassemble; it remains assembled.");request=null;}
   var limits=LegSettings.limits(joint);double lo=limits.min(),hi=limits.max();
   if(request!=null){lo=Math.min(lo,-.001);hi=Math.max(hi,.001);}if(hi-lo<.001){lo-=.0005;hi+=.0005;}
   double angle=request!=null?0:Math.max(lo,Math.min(hi,(OffsetterSettings.isOffsetter(joint)?OffsetterSettings.angle(joint):Math.toRadians(joint.restOffset()))));
@@ -213,7 +213,7 @@ public final class StandaloneLimb {
   boolean coreReturn=CORE_RETURNS.contains(joint);int savedOffset=joint.restOffset();var liveGlue=NativeHoneyGlue.remember(NativeHoneyGlue.touching(level,returned),anchor);
   RETURNS.remove(joint);release(joint);
   try{SimAssemblyHelper.disassembleSubLevel(level,child,anchor,pos,Rotation.NONE,true);NativeHoneyGlue.restore(level,liveGlue,pos);NativeHoneyGlue.restore(level,tag.getList("glue",10),pos);joint.getPersistentData().remove(KEY);joint.setChild(null,null,joint.mount());joint.setRestOffset(coreReturn?savedOffset:0);CORE_RETURNS.remove(joint);joint.setChanged();joint.sendData();RETRY.remove(joint);if(!coreReturn)say(p,"Limb returned to blocks.");return true;}
-  catch(RuntimeException ex){say(p,"Could not return limb: "+ex.getMessage());return false;}
+  catch(RuntimeException ex){say(p,"Limb disassembly failed: "+ex.getMessage());return false;}
  }
 
  public static Iterable<SubLevel> dependencies(LegJointBlockEntity joint){
