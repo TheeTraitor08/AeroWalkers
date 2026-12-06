@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " K ",
+    "PJP",
+    " K "
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:dried_kelp"
+    },
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "J": {
+      "item": "aerowalker:jet_foot"
+    }
+  },
+  "result": {
+    "id": "aerowalker:water_jet_foot",
+    "count": 1
+  }
+}

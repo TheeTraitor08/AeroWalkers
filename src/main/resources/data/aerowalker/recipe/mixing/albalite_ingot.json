@@ -1,0 +1,26 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "tag": "c:ingots/zinc"
+    },
+    {
+      "item": "minecraft:quartz"
+    },
+    {
+      "type": "neoforge:tag",
+      "amount": 250,
+      "tag": "minecraft:water"
+    }
+  ],
+  "results": [
+    {
+      "id": "aerowalker:albalite_ingot",
+      "count": 2
+    }
+  ],
+  "heat_requirement": "heated"
+}

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aerowalker:block/dynamic_foot"
+    },
+    "facing=south": {
+      "model": "aerowalker:block/dynamic_foot",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "aerowalker:block/dynamic_foot",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "aerowalker:block/dynamic_foot",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "aerowalker:block/dynamic_foot",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "aerowalker:block/dynamic_foot",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "model": "aerowalker:models/block/stabilizer_rotor.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "aerowalker:block/albalite_casing",
+    "wheel": "aerowalker:block/controls/reaction_wheel_face",
+    "rim": "aerowalker:block/controls/reaction_wheel_edge"
+  }
+}

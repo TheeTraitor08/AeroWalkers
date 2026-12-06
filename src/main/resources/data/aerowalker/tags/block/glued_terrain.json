@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
+    "#minecraft:sand",
+    "#minecraft:leaves",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    "minecraft:deepslate",
+    "minecraft:tuff",
+    "minecraft:calcite",
+    "minecraft:end_stone",
+    "minecraft:snow_block",
+    "#minecraft:replaceable",
+    "#minecraft:snow",
+    "#minecraft:flowers"
+  ]
+}

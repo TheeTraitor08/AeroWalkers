@@ -1,0 +1,30 @@
+{
+  "parent": "aerowalker:walker_core",
+  "display": {
+    "icon": {
+      "id": "aerowalker:pilot_controls"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.pilot"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.pilot.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:pilot_controls"
+          }
+        ]
+      }
+    }
+  }
+}

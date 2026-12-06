@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aerowalker:block/dynamic_offsetter"
+    },
+    "facing=south": {
+      "model": "aerowalker:block/dynamic_offsetter",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "aerowalker:block/dynamic_offsetter",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "aerowalker:block/dynamic_offsetter",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "aerowalker:block/dynamic_offsetter",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "aerowalker:block/dynamic_offsetter",
+      "x": 90
+    }
+  }
+}

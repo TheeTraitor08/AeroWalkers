@@ -1,0 +1,78 @@
+{
+ "type": "create:sequenced_assembly",
+ "ingredient": {
+  "item": "create:precision_mechanism"
+ },
+ "loops": 1,
+ "results": [
+  {
+   "id": "aerowalker:stabilization_module"
+  }
+ ],
+ "sequence": [
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_stabilization_module"
+    },
+    {
+     "item": "create:electron_tube"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_stabilization_module"
+    }
+   ]
+  },
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_stabilization_module"
+    },
+    {
+     "tag": "c:nuggets/albalite"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_stabilization_module"
+    }
+   ]
+  },
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_stabilization_module"
+    },
+    {
+     "tag": "c:nuggets/albalite"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_stabilization_module"
+    }
+   ]
+  },
+  {
+   "type": "create:pressing",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_stabilization_module"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_stabilization_module"
+    }
+   ]
+  }
+ ],
+ "transitional_item": {
+  "id": "aerowalker:incomplete_stabilization_module"
+ }
+}

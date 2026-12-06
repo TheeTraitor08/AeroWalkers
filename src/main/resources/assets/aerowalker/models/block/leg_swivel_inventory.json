@@ -1,0 +1,174 @@
+{
+  "texture_size": [64, 64],
+  "textures": {
+    "sheet": "aerowalker:block/swivel",
+    "particle": "aerowalker:block/swivel"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 3, 15],
+      "faces": {
+        "up": {
+          "texture": "#sheet",
+          "uv": [0.25, 0.25, 3.75, 3.75],
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [7.75, 0.25, 8.5, 3.75],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#sheet",
+          "uv": [4.0, 0.25, 7.5, 3.75],
+          "tintindex": 0,
+          "rotation": 180
+        },
+        "west": {
+          "uv": [8.75, 0.25, 9.5, 3.75],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#sheet",
+          "uv": [0.25, 13.25, 3.75, 14.0],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#sheet",
+          "uv": [11.0, 11.75, 14.5, 12.5],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [3, 3, 3],
+      "to": [13, 6, 13],
+      "faces": {
+        "up": {
+          "uv": [11.25, 4.0, 13.75, 6.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [5.0, 6.75, 5.75, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 90
+        },
+        "down": {
+          "uv": [0.25, 6.75, 2.75, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 180
+        },
+        "west": {
+          "uv": [6.0, 6.75, 6.75, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#sheet",
+          "uv": [8.5, 14.25, 11.0, 15.0],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#sheet",
+          "uv": [5.75, 14.25, 8.25, 15.0],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [6, 6, 6],
+      "to": [10, 13, 10],
+      "faces": {
+        "up": {
+          "uv": [8.5, 11.75, 9.5, 12.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [2.0, 11.75, 3.75, 12.75],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 90
+        },
+        "down": {
+          "uv": [9.75, 11.75, 10.75, 12.75],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 180
+        },
+        "west": {
+          "uv": [4.0, 11.75, 5.75, 12.75],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#sheet",
+          "uv": [6.0, 9.5, 7.0, 11.25],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#sheet",
+          "uv": [4.75, 9.5, 5.75, 11.25],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [3, 13, 3],
+      "to": [13, 16, 13],
+      "faces": {
+        "up": {
+          "uv": [5.75, 4.0, 8.25, 6.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [3.0, 6.75, 3.75, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 90
+        },
+        "down": {
+          "uv": [8.5, 4.0, 11.0, 6.5],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 180
+        },
+        "west": {
+          "uv": [4.0, 6.75, 4.75, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0,
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#sheet",
+          "uv": [3.0, 14.25, 5.5, 15.0],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#sheet",
+          "uv": [0.25, 14.25, 2.75, 15.0],
+          "tintindex": 0
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "group",
+      "origin": [8, 8, 8],
+      "scope": 0,
+      "color": 0,
+      "children": [0, 1, 2, 3, 4, 5, 6, 7]
+    }
+  ]
+}

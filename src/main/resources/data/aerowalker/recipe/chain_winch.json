@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " H ",
+    "SCS",
+    " B "
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:chain"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "C": {
+      "item": "aerowalker:albalite_casing"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    }
+  },
+  "result": {
+    "id": "aerowalker:chain_winch",
+    "count": 1
+  }
+}

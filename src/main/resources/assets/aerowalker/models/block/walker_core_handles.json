@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "aerowalker:block/albalite_casing"
+  },
+  "elements": []
+}

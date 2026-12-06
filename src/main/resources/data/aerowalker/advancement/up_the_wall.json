@@ -1,0 +1,23 @@
+{
+  "parent": "aerowalker:spiked_feet",
+  "display": {
+    "icon": {
+      "id": "aerowalker:climbing_foot"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.up_the_wall"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.up_the_wall.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

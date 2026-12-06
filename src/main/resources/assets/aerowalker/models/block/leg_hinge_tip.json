@@ -1,0 +1,111 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "texture_size": [64, 64],
+  "textures": {
+    "sheet": "aerowalker:block/hinge",
+    "particle": "aerowalker:block/hinge"
+  },
+  "elements": [
+    {
+      "from": [5, 5, 3],
+      "to": [11, 11, 8],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [3, 7, 5]
+      },
+      "faces": {
+        "north": {
+          "uv": [2.5, 7.75, 4.0, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [9.5, 7.75, 10.75, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [4.25, 7.75, 5.75, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [11.0, 7.75, 12.25, 9.25],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#sheet",
+          "uv": [2.0, 10.0, 3.5, 11.25],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#sheet",
+          "uv": [0.25, 10.0, 1.75, 11.25],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [1, 1, 0],
+      "to": [15, 15, 3],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [7, 8, 8]
+      },
+      "faces": {
+        "north": {
+          "uv": [0.25, 0.25, 3.75, 3.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [0.25, 4.0, 1.0, 7.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [4.0, 0.25, 7.5, 3.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [1.25, 4.0, 2.0, 7.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#sheet",
+          "uv": [0.25, 12.75, 3.75, 13.5],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#sheet",
+          "uv": [9.25, 11.5, 12.75, 12.25],
+          "tintindex": 0
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "group",
+      "origin": [3, 7, 6],
+      "scope": 0,
+      "color": 0,
+      "children": [
+        0
+      ]
+    },
+    {
+      "name": "group",
+      "origin": [8, 8, 8],
+      "scope": 0,
+      "color": 0,
+      "children": [1, 2, 3, 4, 5]
+    }
+  ]
+}

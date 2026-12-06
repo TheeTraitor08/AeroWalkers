@@ -1,0 +1,23 @@
+{
+  "parent": "aerowalker:first_step",
+  "display": {
+    "icon": {
+      "id": "aerowalker:walker_core"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.colossus"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.colossus.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "aerowalker:root",
+  "display": {
+    "icon": {
+      "id": "aerowalker:calcifer"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.calcifer"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.calcifer.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

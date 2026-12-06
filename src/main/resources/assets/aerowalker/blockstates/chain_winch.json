@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "aerowalker:block/chain_winch"
+    },
+    "facing=down": {
+      "model": "aerowalker:block/chain_winch",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "aerowalker:block/chain_winch",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "aerowalker:block/chain_winch",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aerowalker:block/chain_winch",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aerowalker:block/chain_winch",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

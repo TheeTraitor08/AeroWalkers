@@ -1,0 +1,40 @@
+{
+  "parent": "aerowalker:first_step",
+  "display": {
+    "icon": {
+      "id": "aerowalker:chain_winch"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.convoy"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.convoy.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:chain_winch"
+          }
+        ]
+      }
+    },
+    "part_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:chain_connector"
+          }
+        ]
+      }
+    }
+  }
+}

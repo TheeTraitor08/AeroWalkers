@@ -1,0 +1,16 @@
+{
+ "type": "create:item_application",
+ "ingredients": [
+  {
+   "tag": "c:stripped_logs"
+  },
+  {
+   "tag": "c:plates/albalite"
+  }
+ ],
+ "results": [
+  {
+   "id": "aerowalker:albalite_casing"
+  }
+ ]
+}

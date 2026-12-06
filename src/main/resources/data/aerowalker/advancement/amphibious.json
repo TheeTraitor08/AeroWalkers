@@ -1,0 +1,30 @@
+{
+  "parent": "aerowalker:limbs",
+  "display": {
+    "icon": {
+      "id": "aerowalker:amphibious_foot"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.amphibious"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.amphibious.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:amphibious_foot"
+          }
+        ]
+      }
+    }
+  }
+}

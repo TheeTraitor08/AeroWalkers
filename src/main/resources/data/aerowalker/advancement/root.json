@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "aerowalker:walker_core"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.root"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.root.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/deepslate_tiles.png"
+  },
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "start"
+    ]
+  ]
+}

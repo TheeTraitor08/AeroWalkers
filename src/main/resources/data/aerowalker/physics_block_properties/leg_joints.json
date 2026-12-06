@@ -1,0 +1,7 @@
+{
+ "selector": "#aerowalker:leg_joints",
+ "priority": 1001,
+ "properties": {
+  "sable:mass": 1.5
+ }
+}

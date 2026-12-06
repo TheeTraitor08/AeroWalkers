@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "aerowalker:block/kinetic_stabilizer"
+    },
+    "axis=x": {
+      "model": "aerowalker:block/kinetic_stabilizer",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "aerowalker:block/kinetic_stabilizer",
+      "x": 90
+    }
+  }
+}

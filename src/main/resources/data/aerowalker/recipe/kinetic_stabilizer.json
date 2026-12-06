@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ISI",
+    "GMG",
+    "ISI"
+  ],
+  "key": {
+    "I": {
+      "item": "aerowalker:albalite_ingot"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "aerowalker:stabilization_module"
+    }
+  },
+  "result": {
+    "id": "aerowalker:kinetic_stabilizer",
+    "count": 1
+  }
+}

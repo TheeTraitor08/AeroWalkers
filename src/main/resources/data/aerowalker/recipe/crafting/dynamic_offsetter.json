@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P",
+    "A",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "aerowalker:albalite_sheet"
+    },
+    "A": {
+      "item": "aerowalker:articulation_unit"
+    }
+  },
+  "result": {
+    "id": "aerowalker:dynamic_offsetter",
+    "count": 1
+  }
+}

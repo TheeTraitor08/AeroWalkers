@@ -1,0 +1,80 @@
+{
+ "type": "create:sequenced_assembly",
+ "ingredient": {
+  "tag": "c:plates/albalite"
+ },
+ "loops": 1,
+ "results": [
+  {
+   "id": "aerowalker:jet_nozzle"
+  }
+ ],
+ "sequence": [
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_jet_nozzle"
+    },
+    {
+     "item": "minecraft:blaze_rod"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_jet_nozzle"
+    }
+   ]
+  },
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_jet_nozzle"
+    },
+    {
+     "item": "create:fluid_pipe"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_jet_nozzle"
+    }
+   ]
+  },
+  {
+   "type": "create:filling",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_jet_nozzle"
+    },
+    {
+     "type": "neoforge:tag",
+     "amount": 250,
+     "tag": "minecraft:lava"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_jet_nozzle"
+    }
+   ]
+  },
+  {
+   "type": "create:pressing",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_jet_nozzle"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_jet_nozzle"
+    }
+   ]
+  }
+ ],
+ "transitional_item": {
+  "id": "aerowalker:incomplete_jet_nozzle"
+ }
+}

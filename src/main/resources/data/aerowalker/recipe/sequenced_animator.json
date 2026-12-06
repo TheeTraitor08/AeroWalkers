@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " R ",
+    "PCP",
+    " R "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "C": {
+      "item": "aerowalker:albalite_casing"
+    }
+  },
+  "result": {
+    "id": "aerowalker:sequenced_animator",
+    "count": 1
+  }
+}

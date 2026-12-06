@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "aerowalker:chain_connector",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "aerowalker:chain_connector",
+              "properties": [
+                "paint"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

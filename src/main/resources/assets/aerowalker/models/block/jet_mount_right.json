@@ -1,0 +1,93 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "texture_size": [32, 32],
+  "textures": {
+    "0": "aerowalker:block/walker/attach",
+    "particle": "aerowalker:block/walker/attach"
+  },
+  "elements": [
+    {
+      "from": [0, 4, 0],
+      "to": [16, 12, 3],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [16, 0, 14]
+      },
+      "faces": {
+        "north": {
+          "uv": [8, 8, 16, 12],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [8, 13.5, 12, 12],
+          "rotation": 90,
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [8, 8, 0, 12],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [16, 13.5, 8, 15],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [16, 13.5, 8, 15],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [12.63836, 6.50625, -2.61105],
+      "to": [13.83836, 9.50625, 1.13895],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [9, 8.00625, 7.25]
+      },
+      "faces": {
+        "north": {
+          "uv": [12.5, 12, 12, 13.5],
+          "rotation": 180,
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [13.875, 12, 12, 13.5],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [13.5, 13.5, 14, 12],
+          "rotation": 180,
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [12, 13.5, 13.875, 12],
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [12, 12.5, 13.875, 12],
+          "rotation": 90,
+          "texture": "#0",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [12, 12.5, 13.875, 12],
+          "rotation": 270,
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

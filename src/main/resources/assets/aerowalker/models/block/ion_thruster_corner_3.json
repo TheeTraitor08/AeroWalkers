@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "sheet": "aerowalker:block/ion_thruster_foot",
+    "particle": "aerowalker:block/ion_thruster_foot"
+  },
+  "elements": [
+    {
+      "from": [14, 0, 0.0009765625],
+      "to": [16, 8, 8],
+      "faces": {
+        "east": {
+          "texture": "#sheet",
+          "uv": [0.125, 7.25, 1.125, 8.25],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#sheet",
+          "uv": [1.375, 7.25, 2.375, 8.25],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#sheet",
+          "uv": [2.625, 7.25, 2.875, 8.25],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#sheet",
+          "uv": [3.125, 7.25, 3.375, 8.25],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#sheet",
+          "uv": [3.625, 7.25, 4.625, 7.5],
+          "tintindex": 0,
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#sheet",
+          "uv": [4.875, 7.25, 5.875, 7.5],
+          "tintindex": 0,
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [8, 0.0009765625, 0],
+      "to": [15.9990234375, 7.9990234375, 2],
+      "faces": {
+        "east": {
+          "texture": "#sheet",
+          "uv": [0.125, 8.5, 0.375, 9.5],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#sheet",
+          "uv": [0.625, 8.5, 0.875, 9.5],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#sheet",
+          "uv": [1.125, 8.5, 2.125, 9.5],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#sheet",
+          "uv": [2.375, 8.5, 3.375, 9.5],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#sheet",
+          "uv": [3.625, 8.5, 3.875, 9.5],
+          "tintindex": 0,
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#sheet",
+          "uv": [4.125, 8.5, 4.375, 9.5],
+          "tintindex": 0,
+          "rotation": 270
+        }
+      }
+    }
+  ],
+  "texture_size": [128, 128]
+}

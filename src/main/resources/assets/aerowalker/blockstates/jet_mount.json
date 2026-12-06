@@ -1,0 +1,388 @@
+{
+  "variants": {
+    "along_z=false,facing=north,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 180
+    },
+    "along_z=false,facing=north,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 180
+    },
+    "along_z=false,facing=north,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 180
+    },
+    "along_z=false,facing=north,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 180
+    },
+    "along_z=false,facing=north,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 180
+    },
+    "along_z=false,facing=north,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 180
+    },
+    "along_z=false,facing=north,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 180
+    },
+    "along_z=false,facing=north,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 180
+    },
+    "along_z=true,facing=north,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 180
+    },
+    "along_z=true,facing=north,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 180
+    },
+    "along_z=true,facing=north,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 180
+    },
+    "along_z=true,facing=north,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 180
+    },
+    "along_z=true,facing=north,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 180
+    },
+    "along_z=true,facing=north,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 180
+    },
+    "along_z=true,facing=north,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 180
+    },
+    "along_z=true,facing=north,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 180
+    },
+    "along_z=false,facing=south,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single"
+    },
+    "along_z=false,facing=south,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single"
+    },
+    "along_z=false,facing=south,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left"
+    },
+    "along_z=false,facing=south,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left"
+    },
+    "along_z=false,facing=south,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle"
+    },
+    "along_z=false,facing=south,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle"
+    },
+    "along_z=false,facing=south,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right"
+    },
+    "along_z=false,facing=south,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right"
+    },
+    "along_z=true,facing=south,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single"
+    },
+    "along_z=true,facing=south,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single"
+    },
+    "along_z=true,facing=south,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left"
+    },
+    "along_z=true,facing=south,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left"
+    },
+    "along_z=true,facing=south,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle"
+    },
+    "along_z=true,facing=south,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle"
+    },
+    "along_z=true,facing=south,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right"
+    },
+    "along_z=true,facing=south,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right"
+    },
+    "along_z=false,facing=east,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 270
+    },
+    "along_z=false,facing=east,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 270
+    },
+    "along_z=false,facing=east,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 270
+    },
+    "along_z=false,facing=east,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 270
+    },
+    "along_z=false,facing=east,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 270
+    },
+    "along_z=false,facing=east,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 270
+    },
+    "along_z=false,facing=east,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 270
+    },
+    "along_z=false,facing=east,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 270
+    },
+    "along_z=true,facing=east,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 270
+    },
+    "along_z=true,facing=east,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 270
+    },
+    "along_z=true,facing=east,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 270
+    },
+    "along_z=true,facing=east,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 270
+    },
+    "along_z=true,facing=east,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 270
+    },
+    "along_z=true,facing=east,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 270
+    },
+    "along_z=true,facing=east,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 270
+    },
+    "along_z=true,facing=east,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 270
+    },
+    "along_z=false,facing=west,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 90
+    },
+    "along_z=false,facing=west,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 90
+    },
+    "along_z=false,facing=west,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 90
+    },
+    "along_z=false,facing=west,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 90
+    },
+    "along_z=false,facing=west,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 90
+    },
+    "along_z=false,facing=west,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 90
+    },
+    "along_z=false,facing=west,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 90
+    },
+    "along_z=false,facing=west,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 90
+    },
+    "along_z=true,facing=west,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 90
+    },
+    "along_z=true,facing=west,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "y": 90
+    },
+    "along_z=true,facing=west,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 90
+    },
+    "along_z=true,facing=west,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "y": 90
+    },
+    "along_z=true,facing=west,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 90
+    },
+    "along_z=true,facing=west,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "y": 90
+    },
+    "along_z=true,facing=west,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 90
+    },
+    "along_z=true,facing=west,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "y": 90
+    },
+    "along_z=false,facing=up,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "x": 90
+    },
+    "along_z=false,facing=up,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "x": 90
+    },
+    "along_z=false,facing=up,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "x": 90
+    },
+    "along_z=false,facing=up,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "x": 90
+    },
+    "along_z=false,facing=up,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "x": 90
+    },
+    "along_z=false,facing=up,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "x": 90
+    },
+    "along_z=false,facing=up,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "x": 90
+    },
+    "along_z=false,facing=up,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "x": 90
+    },
+    "along_z=true,facing=up,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "x": 90,
+      "y": 90
+    },
+    "along_z=true,facing=up,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "x": 90,
+      "y": 90
+    },
+    "along_z=true,facing=up,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "x": 90,
+      "y": 90
+    },
+    "along_z=true,facing=up,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "x": 90,
+      "y": 90
+    },
+    "along_z=true,facing=up,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "x": 90,
+      "y": 90
+    },
+    "along_z=true,facing=up,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "x": 90,
+      "y": 90
+    },
+    "along_z=true,facing=up,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "x": 90,
+      "y": 90
+    },
+    "along_z=true,facing=up,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "x": 90,
+      "y": 90
+    },
+    "along_z=false,facing=down,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "x": 270
+    },
+    "along_z=false,facing=down,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "x": 270
+    },
+    "along_z=false,facing=down,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "x": 270
+    },
+    "along_z=false,facing=down,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "x": 270
+    },
+    "along_z=false,facing=down,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "x": 270
+    },
+    "along_z=false,facing=down,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "x": 270
+    },
+    "along_z=false,facing=down,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "x": 270
+    },
+    "along_z=false,facing=down,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "x": 270
+    },
+    "along_z=true,facing=down,shape=single,ion=false": {
+      "model": "aerowalker:block/jet_mount_single",
+      "x": 270,
+      "y": 90
+    },
+    "along_z=true,facing=down,shape=single,ion=true": {
+      "model": "aerowalker:block/jet_mount_single",
+      "x": 270,
+      "y": 90
+    },
+    "along_z=true,facing=down,shape=left,ion=false": {
+      "model": "aerowalker:block/jet_mount_left",
+      "x": 270,
+      "y": 90
+    },
+    "along_z=true,facing=down,shape=left,ion=true": {
+      "model": "aerowalker:block/jet_mount_left",
+      "x": 270,
+      "y": 90
+    },
+    "along_z=true,facing=down,shape=middle,ion=false": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "x": 270,
+      "y": 90
+    },
+    "along_z=true,facing=down,shape=middle,ion=true": {
+      "model": "aerowalker:block/jet_mount_middle",
+      "x": 270,
+      "y": 90
+    },
+    "along_z=true,facing=down,shape=right,ion=false": {
+      "model": "aerowalker:block/jet_mount_right",
+      "x": 270,
+      "y": 90
+    },
+    "along_z=true,facing=down,shape=right,ion=true": {
+      "model": "aerowalker:block/jet_mount_right",
+      "x": 270,
+      "y": 90
+    }
+  }
+}

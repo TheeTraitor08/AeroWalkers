@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "texture_size": [128, 128],
+  "textures": {
+    "sheet": "aerowalker:block/dynamic_foot",
+    "particle": "aerowalker:block/dynamic_foot"
+  },
+  "elements": [
+    {
+      "name": "pivot",
+      "from": [3, 3, 5],
+      "to": [13, 13, 11],
+      "faces": {
+        "north": {
+          "uv": [0.125, 2.125, 1.375, 3.375],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [1.625, 2.125, 2.875, 3.375],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [3.125, 2.125, 3.875, 3.375],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [4.125, 2.125, 4.875, 3.375],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [5.125, 2.125, 6.375, 2.875],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [6.625, 2.125, 7.875, 2.875],
+          "texture": "#sheet",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "aerowalker:walker_core",
+    "aerowalker:pilot_controls",
+    "aerowalker:leg_hinge",
+    "aerowalker:leg_swivel",
+    "aerowalker:leg_foot",
+    "aerowalker:jet_foot",
+    "aerowalker:climbing_foot",
+    "aerowalker:jet_mount",
+    "aerowalker:albalite_casing",
+    "aerowalker:kinetic_stabilizer",
+    "aerowalker:redstone_walker_controller",
+    "aerowalker:water_jet_foot",
+    "aerowalker:chain_winch",
+    "aerowalker:chain_connector",
+    "aerowalker:ion_thruster_foot"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "aerowalker:dynamic_offsetter"
+    },
+    {
+      "item": "aerowalker:leg_foot"
+    }
+  ],
+  "result": {
+    "id": "aerowalker:dynamic_foot",
+    "count": 1
+  }
+}

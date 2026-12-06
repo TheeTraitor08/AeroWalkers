@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "SFS",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "create:copper_sheet"
+    },
+    "S": {
+      "item": "minecraft:prismarine_shard"
+    },
+    "F": {
+      "item": "aerowalker:climbing_foot"
+    }
+  },
+  "result": {
+    "id": "aerowalker:amphibious_foot",
+    "count": 1
+  }
+}

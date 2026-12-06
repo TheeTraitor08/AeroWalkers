@@ -1,0 +1,7 @@
+{
+ "selector": "aerowalker:albalite_casing",
+ "priority": 1001,
+ "properties": {
+  "sable:mass": 0.5
+ }
+}

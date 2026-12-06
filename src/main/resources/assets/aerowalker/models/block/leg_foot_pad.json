@@ -1,0 +1,52 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "texture_size": [64, 64],
+  "textures": {
+    "sheet": "aerowalker:block/foot",
+    "particle": "aerowalker:block/foot"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 3, 15],
+      "rotation": {
+        "angle": 0,
+        "axis": "x",
+        "origin": [8, 1.50003, 8]
+      },
+      "faces": {
+        "north": {
+          "uv": [8.75, 6.75, 12.25, 7.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [5.0, 6.75, 8.5, 7.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [0.25, 9.0, 3.75, 9.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [4.0, 9.0, 7.5, 9.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [4.0, 0.25, 7.5, 3.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [0.25, 0.25, 3.75, 3.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

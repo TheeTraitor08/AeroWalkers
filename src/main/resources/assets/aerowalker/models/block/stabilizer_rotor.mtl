@@ -1,0 +1,4 @@
+newmtl face
+map_Kd #wheel
+newmtl rim
+map_Kd #rim

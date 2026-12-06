@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aerowalker:redstone_walker_controller"
+    },
+    {
+      "item": "aerowalker:paint_scraper"
+    }
+  ],
+  "result": {
+    "id": "aerowalker:redstone_walker_controller",
+    "count": 1
+  }
+}

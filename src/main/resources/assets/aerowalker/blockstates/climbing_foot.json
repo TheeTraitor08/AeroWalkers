@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "armed=false": {
+      "model": "aerowalker:block/spiked_foot_static"
+    },
+    "armed=true": {
+      "model": "aerowalker:block/spiked_foot_static"
+    }
+  }
+}

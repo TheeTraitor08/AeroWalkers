@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "aerowalker:water_jet_foot",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "aerowalker:water_jet_foot",
+              "properties": [
+                "paint"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

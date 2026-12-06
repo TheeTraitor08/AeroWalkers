@@ -1,0 +1,13 @@
+{
+  "priority": 1800,
+  "title": {
+    "text": {
+      "text": "AeroWalker"
+    },
+    "background": "#aa303030",
+    "color": "#fff2dfb0",
+    "secondary_color": "#ffb8a697"
+  },
+  "sprite": "aerowalker:banner",
+  "only_animate_on_hover": true
+}

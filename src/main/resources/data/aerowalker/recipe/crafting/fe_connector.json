@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "QCQ",
+    " A "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "A": {
+      "item": "aerowalker:albalite_ingot"
+    }
+  },
+  "result": {
+    "id": "aerowalker:fe_connector",
+    "count": 4
+  }
+}

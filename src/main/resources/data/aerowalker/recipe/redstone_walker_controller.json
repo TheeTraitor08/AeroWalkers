@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " R ",
+    "LCL",
+    " R "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "L": {
+      "item": "minecraft:comparator"
+    },
+    "C": {
+      "item": "aerowalker:albalite_casing"
+    }
+  },
+  "result": {
+    "id": "aerowalker:redstone_walker_controller",
+    "count": 1
+  }
+}

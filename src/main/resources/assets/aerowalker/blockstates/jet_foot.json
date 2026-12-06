@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "lit=false,nozzle=down": {
+      "model": "aerowalker:block/jet_foot_static"
+    },
+    "lit=true,nozzle=down": {
+      "model": "aerowalker:block/jet_foot_static"
+    },
+    "lit=false,nozzle=up": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 180
+    },
+    "lit=true,nozzle=up": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 180
+    },
+    "lit=false,nozzle=north": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 270
+    },
+    "lit=true,nozzle=north": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 270
+    },
+    "lit=false,nozzle=south": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 270,
+      "y": 180
+    },
+    "lit=true,nozzle=south": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 270,
+      "y": 180
+    },
+    "lit=false,nozzle=east": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 270,
+      "y": 90
+    },
+    "lit=true,nozzle=east": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 270,
+      "y": 90
+    },
+    "lit=false,nozzle=west": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 270,
+      "y": 270
+    },
+    "lit=true,nozzle=west": {
+      "model": "aerowalker:block/jet_foot_static",
+      "x": 270,
+      "y": 270
+    }
+  }
+}

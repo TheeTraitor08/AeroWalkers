@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "NNN",
+  "NNN",
+  "NNN"
+ ],
+ "key": {
+  "N": {
+   "tag": "c:nuggets/albalite"
+  }
+ },
+ "result": {
+  "id": "aerowalker:albalite_ingot",
+  "count": 1
+ }
+}

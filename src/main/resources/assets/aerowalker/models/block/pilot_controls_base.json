@@ -1,0 +1,243 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "texture_size": [64, 64],
+  "textures": {
+    "0": "aerowalker:block/walker/hinge",
+    "particle": "aerowalker:block/walker/hinge",
+    "case": "aerowalker:block/albalite_casing",
+    "panel": "aerowalker:block/controls/pilot_panel",
+    "rim": "aerowalker:block/controls/reaction_wheel_edge"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 2, 15],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [1, 14, 15, 16],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [1, 14, 15, 16],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [1, 14, 15, 16],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [1, 14, 15, 16],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [1, 1, 15, 15],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [1, 1, 15, 15],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [2, 2, 2],
+      "to": [14, 4, 14],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [2, 12, 14, 14],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [2, 12, 14, 14],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [2, 12, 14, 14],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [2, 12, 14, 14],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [2, 2, 14, 14],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [2, 2, 14, 14],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [3, 4, 9],
+      "to": [13, 10, 14],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [3, 6, 13, 12],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [3, 6, 13, 12],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [2, 6, 7, 12],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [9, 6, 14, 12],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [3, 9, 13, 14],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [3, 2, 13, 7],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [3, 10, 9],
+      "to": [13, 11, 14],
+      "faces": {
+        "north": {
+          "texture": "#rim",
+          "uv": [3, 5, 13, 6]
+        },
+        "south": {
+          "texture": "#rim",
+          "uv": [3, 5, 13, 6]
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [2, 5, 7, 6]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [9, 5, 14, 6]
+        },
+        "up": {
+          "texture": "#rim",
+          "uv": [3, 9, 13, 14]
+        },
+        "down": {
+          "texture": "#rim",
+          "uv": [3, 2, 13, 7]
+        }
+      }
+    },
+    {
+      "from": [4, 6, 8.75],
+      "to": [12, 9, 9],
+      "faces": {
+        "north": {
+          "texture": "#panel",
+          "uv": [4, 7, 12, 10]
+        },
+        "south": {
+          "texture": "#panel",
+          "uv": [4, 7, 12, 10]
+        },
+        "east": {
+          "texture": "#panel",
+          "uv": [7, 7, 7.25, 10]
+        },
+        "west": {
+          "texture": "#panel",
+          "uv": [8.75, 7, 9, 10]
+        },
+        "up": {
+          "texture": "#panel",
+          "uv": [4, 8.75, 12, 9]
+        },
+        "down": {
+          "texture": "#panel",
+          "uv": [4, 7, 12, 7.25]
+        }
+      }
+    },
+    {
+      "from": [2, 4, 3],
+      "to": [6, 5, 8],
+      "faces": {
+        "north": {
+          "texture": "#rim",
+          "uv": [10, 11, 14, 12]
+        },
+        "south": {
+          "texture": "#rim",
+          "uv": [2, 11, 6, 12]
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [8, 11, 13, 12]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [3, 11, 8, 12]
+        },
+        "up": {
+          "texture": "#rim",
+          "uv": [2, 3, 6, 8]
+        },
+        "down": {
+          "texture": "#rim",
+          "uv": [2, 8, 6, 13]
+        }
+      }
+    },
+    {
+      "from": [10, 4, 3],
+      "to": [14, 5, 8],
+      "faces": {
+        "north": {
+          "texture": "#rim",
+          "uv": [2, 11, 6, 12]
+        },
+        "south": {
+          "texture": "#rim",
+          "uv": [10, 11, 14, 12]
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [8, 11, 13, 12]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [3, 11, 8, 12]
+        },
+        "up": {
+          "texture": "#rim",
+          "uv": [10, 3, 14, 8]
+        },
+        "down": {
+          "texture": "#rim",
+          "uv": [10, 8, 14, 13]
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

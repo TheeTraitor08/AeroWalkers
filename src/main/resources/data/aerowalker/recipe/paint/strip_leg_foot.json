@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aerowalker:leg_foot"
+    },
+    {
+      "item": "aerowalker:paint_scraper"
+    }
+  ],
+  "result": {
+    "id": "aerowalker:leg_foot",
+    "count": 1
+  }
+}

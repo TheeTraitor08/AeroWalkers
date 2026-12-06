@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "aerowalker:leg_hinge",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "aerowalker:leg_hinge",
+              "properties": [
+                "paint"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

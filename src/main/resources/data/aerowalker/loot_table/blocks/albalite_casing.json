@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "aerowalker:albalite_casing",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "aerowalker:albalite_casing",
+              "properties": [
+                "paint"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

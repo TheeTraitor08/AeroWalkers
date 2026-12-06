@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " H ",
+    "ICI"
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:chain"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "aerowalker:albalite_casing"
+    }
+  },
+  "result": {
+    "id": "aerowalker:chain_connector",
+    "count": 1
+  }
+}

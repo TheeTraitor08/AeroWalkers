@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aerowalker:block/calcifer"
+    },
+    "facing=east": {
+      "model": "aerowalker:block/calcifer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aerowalker:block/calcifer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aerowalker:block/calcifer",
+      "y": 270
+    }
+  }
+}

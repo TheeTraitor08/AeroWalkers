@@ -1,0 +1,191 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "texture_size": [64, 64],
+  "textures": {
+    "sheet": "aerowalker:block/foot",
+    "particle": "aerowalker:block/foot"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 3, 15],
+      "rotation": {
+        "angle": 0,
+        "axis": "x",
+        "origin": [8, 1.50003, 8]
+      },
+      "faces": {
+        "north": {
+          "uv": [8.75, 6.75, 12.25, 7.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [5.0, 6.75, 8.5, 7.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [0.25, 9.0, 3.75, 9.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [4.0, 9.0, 7.5, 9.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [4.0, 0.25, 7.5, 3.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [0.25, 0.25, 3.75, 3.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [3, 13, 3],
+      "to": [13, 16, 13],
+      "rotation": {
+        "angle": 0,
+        "axis": "x",
+        "origin": [8, 10.5, 8]
+      },
+      "faces": {
+        "north": {
+          "uv": [10.5, 9.0, 13.0, 9.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [7.75, 9.0, 10.25, 9.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [13.25, 9.0, 15.75, 9.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [0.25, 10.0, 2.75, 10.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [0.25, 4.0, 2.75, 6.5],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [12.75, 0.25, 15.25, 2.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [6, 1, 6],
+      "to": [10, 12, 10],
+      "rotation": {
+        "angle": 0,
+        "axis": "z",
+        "origin": [8, 10.5, 8]
+      },
+      "faces": {
+        "north": {
+          "uv": [9.0, 0.25, 10.0, 3.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [7.75, 0.25, 8.75, 3.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [10.25, 0.25, 11.25, 3.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [11.5, 0.25, 12.5, 3.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [3.75, 6.75, 4.75, 7.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [2.5, 6.75, 3.5, 7.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [4, 5, 4],
+      "to": [12, 13, 12],
+      "rotation": {
+        "angle": 0,
+        "axis": "z",
+        "origin": [8, 10.5, 8]
+      },
+      "faces": {
+        "north": {
+          "uv": [7.5, 4.0, 9.5, 6.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [5.25, 4.0, 7.25, 6.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [9.75, 4.0, 11.75, 6.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [0.25, 6.75, 2.25, 8.75],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [12.0, 4.0, 14.0, 6.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [3.0, 4.0, 5.0, 6.0],
+          "texture": "#sheet",
+          "tintindex": 0
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Foot",
+      "origin": [8, 8, 8],
+      "scope": 0,
+      "color": 0,
+      "children": [0, 1, 2, 3, 4]
+    },
+    {
+      "name": "No foot",
+      "origin": [7, 8, 8],
+      "scope": 0,
+      "color": 0,
+      "children": [5, 6, 7]
+    }
+  ]
+}

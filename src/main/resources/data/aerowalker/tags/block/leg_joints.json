@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "aerowalker:leg_hinge",
+    "aerowalker:leg_swivel",
+    "aerowalker:dynamic_offsetter",
+    "aerowalker:dynamic_foot"
+  ]
+}

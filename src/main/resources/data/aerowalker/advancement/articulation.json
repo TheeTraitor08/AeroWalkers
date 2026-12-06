@@ -1,0 +1,30 @@
+{
+  "parent": "aerowalker:albalite",
+  "display": {
+    "icon": {
+      "id": "aerowalker:articulation_unit"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.articulation"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.articulation.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:articulation_unit"
+          }
+        ]
+      }
+    }
+  }
+}

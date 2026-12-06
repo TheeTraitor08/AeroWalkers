@@ -1,0 +1,23 @@
+{
+  "parent": "aerowalker:jet_propulsion",
+  "display": {
+    "icon": {
+      "id": "aerowalker:jet_foot"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.liftoff"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.liftoff.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

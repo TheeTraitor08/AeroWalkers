@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aerowalker:block/leg_hinge"
+    },
+    "facing=south": {
+      "model": "aerowalker:block/leg_hinge",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "aerowalker:block/leg_hinge",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "aerowalker:block/leg_hinge",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "aerowalker:block/leg_hinge",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "aerowalker:block/leg_hinge",
+      "x": 90
+    }
+  }
+}

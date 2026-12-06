@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "tag": "c:ingots/albalite"
+  }
+ ],
+ "result": {
+  "id": "aerowalker:albalite_nugget",
+  "count": 9
+ }
+}

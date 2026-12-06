@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "aerowalker.engine.mixin.compat",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PhysicsAssemblerMixin",
+    "MergingGlueMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

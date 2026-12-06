@@ -1,0 +1,38 @@
+{
+  "ion_thruster": {
+    "subtitle": "subtitles.aerowalker.ion_thruster",
+    "sounds": [
+      {
+        "name": "aerowalker:ion_thruster",
+        "stream": false
+      }
+    ]
+  },
+  "ion_thruster_close": {
+    "subtitle": "subtitles.aerowalker.ion_thruster",
+    "sounds": [
+      {
+        "name": "aerowalker:ion_thruster_close",
+        "stream": false
+      }
+    ]
+  },
+  "hover_jet": {
+    "subtitle": "subtitles.aerowalker.hover_jet",
+    "sounds": [
+      {
+        "name": "aerowalker:hover_jet",
+        "stream": false
+      }
+    ]
+  },
+  "hover_jet_close": {
+    "subtitle": "subtitles.aerowalker.hover_jet",
+    "sounds": [
+      {
+        "name": "aerowalker:hover_jet_close",
+        "stream": false
+      }
+    ]
+  }
+}

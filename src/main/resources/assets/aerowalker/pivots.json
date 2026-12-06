@@ -1,0 +1,37 @@
+{
+  "leg_foot_pad": [
+    8,
+    8,
+    8
+  ],
+  "pilot_controls_lever_left": [
+    8,
+    7.25625,
+    8
+  ],
+  "pilot_controls_lever_right": [
+    8,
+    7.25625,
+    8
+  ],
+  "walker_core_shaft": [
+    8,
+    8,
+    8
+  ],
+  "jet_foot_pad": [
+    8,
+    8,
+    8
+  ],
+  "spiked_foot_pad": [
+    8,
+    8,
+    8
+  ],
+  "walker_core_handles": [
+    8,
+    8,
+    9
+  ]
+}

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "S S",
+  " F ",
+  "S S"
+ ],
+ "key": {
+  "F": {
+   "item": "aerowalker:leg_foot"
+  },
+  "S": {
+   "item": "aerowalker:albalite_spike"
+  }
+ },
+ "result": {
+  "id": "aerowalker:climbing_foot",
+  "count": 1
+ }
+}

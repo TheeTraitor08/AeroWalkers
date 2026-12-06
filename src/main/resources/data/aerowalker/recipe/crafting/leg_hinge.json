@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "P",
+  "A",
+  "P"
+ ],
+ "key": {
+  "P": {
+   "tag": "c:plates/albalite"
+  },
+  "A": {
+   "item": "aerowalker:articulation_unit"
+  }
+ },
+ "result": {
+  "id": "aerowalker:leg_hinge",
+  "count": 2
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "aerowalker:jet_propulsion",
+  "display": {
+    "icon": {
+      "id": "aerowalker:water_jet_foot"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.water_jets"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.water_jets.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:water_jet_foot"
+          }
+        ]
+      }
+    }
+  }
+}

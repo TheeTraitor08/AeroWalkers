@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  " S ",
+  "KMK",
+  "KCK"
+ ],
+ "key": {
+  "S": {
+   "item": "create:shaft"
+  },
+  "K": {
+   "tag": "c:ingots/albalite"
+  },
+  "M": {
+   "item": "aerowalker:stabilization_module"
+  },
+  "C": {
+   "item": "aerowalker:albalite_casing"
+  }
+ },
+ "result": {
+  "id": "aerowalker:walker_core",
+  "count": 1
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " B ",
+    "RMC",
+    " S "
+  ],
+  "key": {
+    "B": {
+      "item": "aerowalker:albalite_sheet"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "M": {
+      "item": "aerowalker:articulation_unit"
+    },
+    "C": {
+      "item": "minecraft:glass_pane"
+    },
+    "S": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "aerowalker:tuner",
+    "count": 1
+  }
+}

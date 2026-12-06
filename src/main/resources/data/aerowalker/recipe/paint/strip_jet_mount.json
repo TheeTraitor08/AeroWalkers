@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aerowalker:jet_mount"
+    },
+    {
+      "item": "aerowalker:paint_scraper"
+    }
+  ],
+  "result": {
+    "id": "aerowalker:jet_mount",
+    "count": 1
+  }
+}

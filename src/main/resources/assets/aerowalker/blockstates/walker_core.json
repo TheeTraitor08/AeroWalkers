@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aerowalker:block/walker_core_body"
+    },
+    "facing=east": {
+      "model": "aerowalker:block/walker_core_body",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aerowalker:block/walker_core_body",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aerowalker:block/walker_core_body",
+      "y": 270
+    }
+  }
+}

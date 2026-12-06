@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aerowalker:block/pilot_controls_base",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "aerowalker:block/pilot_controls_base",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "aerowalker:block/pilot_controls_base"
+    },
+    "facing=west": {
+      "model": "aerowalker:block/pilot_controls_base",
+      "y": 90
+    }
+  }
+}

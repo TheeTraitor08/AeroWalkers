@@ -1,0 +1,40 @@
+{
+  "parent": "aerowalker:fe_burner",
+  "display": {
+    "icon": {
+      "id": "aerowalker:fe_connector"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.wiring"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.wiring.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:fe_connector"
+          }
+        ]
+      }
+    },
+    "part_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:copper_spool"
+          }
+        ]
+      }
+    }
+  }
+}

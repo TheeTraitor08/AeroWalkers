@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:builtin/entity",
+  "textures": {
+    "particle": "aerowalker:item/remote_pilot_controller"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [45.5, 0, 0],
+      "translation": [0, 3.25, 1.75],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [45.5, 0, 0],
+      "translation": [0, 3.25, 1.75],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_righthand": {
+      "rotation": [16, 0, 0],
+      "translation": [0, -3, -1],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "firstperson_lefthand": {
+      "rotation": [16, 0, 0],
+      "translation": [0, -3, -1],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "ground": {
+      "translation": [0, 4.25, 0],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "gui": {
+      "rotation": [30, 45, 0],
+      "translation": [0, 4.75, 0]
+    },
+    "head": {
+      "rotation": [-13.75, 0, 0],
+      "translation": [0, 10.25, -4.25]
+    },
+    "fixed": {
+      "translation": [0, 5.25, 0]
+    }
+  }
+}

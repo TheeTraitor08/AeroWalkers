@@ -1,0 +1,30 @@
+{
+  "parent": "aerowalker:walker_core",
+  "display": {
+    "icon": {
+      "id": "aerowalker:coal_generator"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.fe_burner"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.fe_burner.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:coal_generator"
+          }
+        ]
+      }
+    }
+  }
+}

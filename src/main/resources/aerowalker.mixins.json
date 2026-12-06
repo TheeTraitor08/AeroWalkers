@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "aerowalker.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChainCollisionMixin",
+    "ChainPhysicsLifecycleMixin",
+    "ConvoyChunkMixin",
+    "StressNetworkMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "LimbCameraMixin"
+  ]
+}

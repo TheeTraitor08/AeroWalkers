@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "NPN"
+ ],
+ "key": {
+  "N": {
+   "tag": "c:nuggets/albalite"
+  },
+  "P": {
+   "tag": "c:plates/albalite"
+  }
+ },
+ "result": {
+  "id": "aerowalker:jet_mount",
+  "count": 1
+ }
+}

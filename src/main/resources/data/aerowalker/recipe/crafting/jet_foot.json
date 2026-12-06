@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "F",
+  "J"
+ ],
+ "key": {
+  "F": {
+   "item": "aerowalker:leg_foot"
+  },
+  "J": {
+   "item": "aerowalker:jet_nozzle"
+  }
+ },
+ "result": {
+  "id": "aerowalker:jet_foot",
+  "count": 1
+ }
+}

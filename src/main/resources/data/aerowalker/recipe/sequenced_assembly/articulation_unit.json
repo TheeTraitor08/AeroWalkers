@@ -1,0 +1,62 @@
+{
+ "type": "create:sequenced_assembly",
+ "ingredient": {
+  "tag": "c:plates/albalite"
+ },
+ "loops": 1,
+ "results": [
+  {
+   "id": "aerowalker:articulation_unit"
+  }
+ ],
+ "sequence": [
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_articulation_unit"
+    },
+    {
+     "item": "create:cogwheel"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_articulation_unit"
+    }
+   ]
+  },
+  {
+   "type": "create:deploying",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_articulation_unit"
+    },
+    {
+     "item": "create:andesite_alloy"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_articulation_unit"
+    }
+   ]
+  },
+  {
+   "type": "create:pressing",
+   "ingredients": [
+    {
+     "item": "aerowalker:incomplete_articulation_unit"
+    }
+   ],
+   "results": [
+    {
+     "id": "aerowalker:incomplete_articulation_unit"
+    }
+   ]
+  }
+ ],
+ "transitional_item": {
+  "id": "aerowalker:incomplete_articulation_unit"
+ }
+}

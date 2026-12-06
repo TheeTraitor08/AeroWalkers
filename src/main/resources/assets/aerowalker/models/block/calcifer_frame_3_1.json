@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/campfire",
+  "textures": {
+    "fire": "aerowalker:block/calcifer_fire_3",
+    "lit_log": "aerowalker:block/calcifer_log_lit_1",
+    "log": "minecraft:block/campfire_log",
+    "particle": "minecraft:block/campfire_log"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aerowalker:ion_thruster_foot"
+    },
+    {
+      "item": "aerowalker:paint_scraper"
+    }
+  ],
+  "result": {
+    "id": "aerowalker:ion_thruster_foot",
+    "count": 1
+  }
+}

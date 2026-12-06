@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aerowalker:block/leg_foot_static"
+    }
+  }
+}

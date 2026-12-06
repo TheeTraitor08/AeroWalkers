@@ -1,0 +1,8 @@
+{
+ "selector": "aerowalker:jet_mount",
+ "priority": 1001,
+ "properties": {
+  "sable:friction": 1.6,
+  "sable:mass": 1.0
+ }
+}

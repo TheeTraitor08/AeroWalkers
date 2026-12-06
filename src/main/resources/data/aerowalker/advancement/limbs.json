@@ -1,0 +1,50 @@
+{
+  "parent": "aerowalker:articulation",
+  "display": {
+    "icon": {
+      "id": "aerowalker:leg_hinge"
+    },
+    "title": {
+      "translate": "advancement.aerowalker.limbs"
+    },
+    "description": {
+      "translate": "advancement.aerowalker.limbs.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "part_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:leg_hinge"
+          }
+        ]
+      }
+    },
+    "part_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:leg_swivel"
+          }
+        ]
+      }
+    },
+    "part_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aerowalker:leg_foot"
+          }
+        ]
+      }
+    }
+  }
+}

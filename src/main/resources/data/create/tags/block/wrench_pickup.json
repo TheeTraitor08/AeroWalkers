@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "aerowalker:albalite_casing",
+    "aerowalker:amphibious_foot",
+    "aerowalker:chain_connector",
+    "aerowalker:chain_winch",
+    "aerowalker:climbing_foot",
+    "aerowalker:coal_generator",
+    "aerowalker:dynamic_offsetter",
+    "aerowalker:fe_connector",
+    "aerowalker:ion_thruster_foot",
+    "aerowalker:jet_foot",
+    "aerowalker:jet_mount",
+    "aerowalker:kinetic_stabilizer",
+    "aerowalker:leg_foot",
+    "aerowalker:leg_hinge",
+    "aerowalker:leg_swivel",
+    "aerowalker:pilot_controls",
+    "aerowalker:redstone_walker_controller",
+    "aerowalker:sequenced_animator",
+    "aerowalker:transformer",
+    "aerowalker:walker_core",
+    "aerowalker:water_jet_foot",
+    "aerowalker:dynamic_foot"
+  ]
+}
