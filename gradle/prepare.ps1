@@ -4,7 +4,7 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 $required = @(
     @{ Name = 'Create'; Version = '1.21.1-6.0.10' },
     @{ Name = 'Sable'; Version = '1.21.1-2.0.6' },
-    @{ Name = 'Create Aeronautics'; Version = '1.21.1-1.3.2' }
+    @{ Name = 'Create Aeronautics'; Version = '1.21.1-1.3.3' }
 )
 New-Item -ItemType Directory -Force 'Required' | Out-Null
 $jars = @(Get-ChildItem 'Required' -Filter *.jar -File)
