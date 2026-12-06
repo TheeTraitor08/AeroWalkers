@@ -1,0 +1,16 @@
+# folders
+.idea
+.gradle
+.vscode
+build
+run
+bin
+src/generated/resources/.cache
+
+# this is so nobody accidentally pushes the jar files for create, sable, and aero. no copyright issues here, no sir!
+Required
+.build-cache
+
+# specific extensions
+*.log
+*.tmp

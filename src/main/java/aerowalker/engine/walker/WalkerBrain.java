@@ -927,6 +927,7 @@ public final class WalkerBrain {
                         if (groundWalking && !leg.grounded && Math.hypot(hold.point().x-from.x,hold.point().z-from.z) < .35 && (!originalGround || Math.abs(hold.point().y-from.y)<.06 && obstruction<.04)) leg.swingHeight = 0;
                         leg.swingStart = time;
                         leg.state = LegRuntime.State.SWING;
+                        if (leg.grounded && dist > .25) liftSound(be, level, leg, from);
                         be.swingTicksTotal += (long)leg.swingTicks;
                         be.swingHeightTotal += leg.swingHeight;
                         if (idle) {
@@ -1315,6 +1316,24 @@ public final class WalkerBrain {
       }
    }
 
+   private static final double STEP_SWAP = .45;
+   private static final boolean LEGACY_IMPACT = false;
+
+   private static boolean spikedFoot(Level level, LegRuntime leg) {
+      return level.getBlockState(leg.built.footBlockPlot()).getBlock() instanceof aerowalker.engine.content.SpikedFootBlock;
+   }
+
+   static void liftSound(WalkerCoreBlockEntity be, Level level, LegRuntime leg, Vec3 from) {
+      Vec3 p = WalkerFrame.toWorld(from);
+      double mass = Double.isFinite(be.totalMass) ? Math.max(1, be.totalMass) : 64;
+      double load = mass / Math.max(1, be.walking().size());
+      double heavy = clamp(Math.log1p(load / 24) / Math.log(8), 0, 1);
+      float volume = (float) Math.min(1.5, .35 + .6 * heavy);
+      float pitch = (float) (1.1 - .35 * heavy) + .06f * level.random.nextFloat();
+      net.minecraft.sounds.SoundEvent ev = spikedFoot(level, leg) ? aerowalker.engine.ModSounds.SPIKE_LIFT : aerowalker.engine.ModSounds.LIFT;
+      level.playSound((Player) null, p.x, p.y, p.z, ev, SoundSource.BLOCKS, volume, pitch);
+   }
+
    static void footfall(WalkerCoreBlockEntity be, Level level, TerrainProbe.Ground g0, float weight, LegRuntime leg) {
       if(g0==null || level.getGameTime()-leg.lastFootSound<4 && leg.lastFootSound>=0)return;
       leg.lastFootSound=level.getGameTime();
@@ -1326,8 +1345,13 @@ public final class WalkerBrain {
       double span=leg.built.dynamicFoot()?leg.built.soleSamples.stream().mapToDouble(v->Math.hypot(v.x,v.z)).max().orElse(0):0;
       float volume=(float)Math.min(3.5,(.55+1.35*heavy+.12*Math.min(5,span))*weight);
       float pitch=(float)(1-.43*heavy-.03*Math.min(5,span)+.07*level.random.nextFloat());
-      level.playSound((Player)null,p.x,p.y,p.z,g.state().getSoundType().getStepSound(),SoundSource.BLOCKS,volume,pitch);
-      if(heavy>.45){
+      level.playSound((Player)null,p.x,p.y,p.z,g.state().getSoundType().getBreakSound(),SoundSource.BLOCKS,volume*.6f,pitch);
+         {boolean sp=spikedFoot(level,leg);float j=.07f*level.random.nextFloat();net.minecraft.sounds.SoundEvent ev;float sPitch;
+         if(sp){ev=aerowalker.engine.ModSounds.SPIKE_STEP;sPitch=(float)(1.0-.25*heavy)+j;}
+         else if(heavy>=STEP_SWAP){ev=aerowalker.engine.ModSounds.HEAVY_STEP;sPitch=(float)(1.0-.35*(heavy-STEP_SWAP)/(1-STEP_SWAP))+j;}
+         else{ev=aerowalker.engine.ModSounds.STEP;sPitch=(float)(1.15-.45*(heavy/STEP_SWAP))+j;}
+         level.playSound((Player)null,p.x,p.y,p.z,ev,SoundSource.BLOCKS,volume,sPitch);}
+      if(LEGACY_IMPACT&&heavy>.45){
          float impact=(float)(volume*heavy*.55);
          float tone=Math.max(.5f,pitch-.12f);
          level.playSound((Player)null,p.x,p.y,p.z,net.minecraft.sounds.SoundEvents.NETHERITE_BLOCK_STEP,SoundSource.BLOCKS,impact,tone);
