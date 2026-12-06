@@ -2,9 +2,23 @@ plugins { id 'java'; id 'net.neoforged.moddev' version '2.0.107' }
 version = '0.1.8'
 group = 'aerowalker'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-neoForge { version = '21.1.265' }
+neoForge {
+    version = '21.1.265'
+
+    runs {
+        client {
+            client()
+        }
+    }
+
+    mods {
+        aerowalker {
+            sourceSet sourceSets.main
+        }
+    }
+}
 repositories { mavenCentral(); maven { url = 'https://maven.neoforged.net/releases' } }
 dependencies {
-    compileOnly fileTree('Required') { include '*.jar' }
-    compileOnly fileTree('.build-cache/nested') { include '*.jar' }
+    implementation fileTree('Required') { include '*.jar' }
+    implementation fileTree('.build-cache/nested') { include '*.jar' }
 }

@@ -50,6 +50,6 @@ side="BOTH"
 [[dependencies.aerowalker]]
 modId="simulated"
 type="required"
-versionRange="[1.3.2,1.3.3)"
+versionRange="[1.3.2,1.3.4)"
 ordering="AFTER"
 side="BOTH"

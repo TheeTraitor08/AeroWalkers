@@ -1,31 +1,31 @@
 {
     "walker.spike.step":  {
                               "sounds":  [
-                                             "aerowalker:walker/spikefeet_spikestep"
+                                             "aerowalker:steps/spikefeet_spikestep"
                                          ]
                           },
     "walker.spike.lift":  {
                               "sounds":  [
-                                             "aerowalker:walker/spikefeet_spikelift"
+                                             "aerowalker:steps/spikefeet_spikelift"
                                          ]
                           },
     "walker.heavy.step":  {
                               "sounds":  [
-                                             "aerowalker:walker/heavyfoot_step1",
-                                             "aerowalker:walker/heavyfoot_step2"
+                                             "aerowalker:steps/heavyfoot_step1",
+                                             "aerowalker:steps/heavyfoot_step2"
                                          ]
                           },
     "walker.step":  {
                         "sounds":  [
-                                       "aerowalker:walker/footstep1",
-                                       "aerowalker:walker/footstep2",
-                                       "aerowalker:walker/footstep3",
-                                       "aerowalker:walker/footstep4"
+                                       "aerowalker:steps/footstep1",
+                                       "aerowalker:steps/footstep2",
+                                       "aerowalker:steps/footstep3",
+                                       "aerowalker:steps/footstep4"
                                    ]
                     },
     "walker.lift":  {
                         "sounds":  [
-                                       "aerowalker:walker/footlift"
+                                       "aerowalker:steps/footlift"
                                    ]
                     },
     "ion_thruster":  {
