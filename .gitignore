@@ -1,0 +1,12 @@
+# folders
+.idea
+.gradle
+.vscode
+build
+run
+bin
+src/generated/resources/.cache
+
+# specific extensions
+*.log
+*.tmp

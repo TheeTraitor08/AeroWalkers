@@ -1,38 +1,67 @@
 {
-  "ion_thruster": {
-    "subtitle": "subtitles.aerowalker.ion_thruster",
-    "sounds": [
-      {
-        "name": "aerowalker:ion_thruster",
-        "stream": false
-      }
-    ]
-  },
-  "ion_thruster_close": {
-    "subtitle": "subtitles.aerowalker.ion_thruster",
-    "sounds": [
-      {
-        "name": "aerowalker:ion_thruster_close",
-        "stream": false
-      }
-    ]
-  },
-  "hover_jet": {
-    "subtitle": "subtitles.aerowalker.hover_jet",
-    "sounds": [
-      {
-        "name": "aerowalker:hover_jet",
-        "stream": false
-      }
-    ]
-  },
-  "hover_jet_close": {
-    "subtitle": "subtitles.aerowalker.hover_jet",
-    "sounds": [
-      {
-        "name": "aerowalker:hover_jet_close",
-        "stream": false
-      }
-    ]
-  }
+    "walker.spike.step":  {
+                              "sounds":  [
+                                             "aerowalker:walker/spikefeet_spikestep"
+                                         ]
+                          },
+    "walker.spike.lift":  {
+                              "sounds":  [
+                                             "aerowalker:walker/spikefeet_spikelift"
+                                         ]
+                          },
+    "walker.heavy.step":  {
+                              "sounds":  [
+                                             "aerowalker:walker/heavyfoot_step1",
+                                             "aerowalker:walker/heavyfoot_step2"
+                                         ]
+                          },
+    "walker.step":  {
+                        "sounds":  [
+                                       "aerowalker:walker/footstep1",
+                                       "aerowalker:walker/footstep2",
+                                       "aerowalker:walker/footstep3",
+                                       "aerowalker:walker/footstep4"
+                                   ]
+                    },
+    "walker.lift":  {
+                        "sounds":  [
+                                       "aerowalker:walker/footlift"
+                                   ]
+                    },
+    "ion_thruster":  {
+                         "subtitle":  "subtitles.aerowalker.ion_thruster",
+                         "sounds":  [
+                                        {
+                                            "name":  "aerowalker:ion_thruster",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "ion_thruster_close":  {
+                               "subtitle":  "subtitles.aerowalker.ion_thruster",
+                               "sounds":  [
+                                              {
+                                                  "name":  "aerowalker:ion_thruster_close",
+                                                  "stream":  false
+                                              }
+                                          ]
+                           },
+    "hover_jet":  {
+                      "subtitle":  "subtitles.aerowalker.hover_jet",
+                      "sounds":  [
+                                     {
+                                         "name":  "aerowalker:hover_jet",
+                                         "stream":  false
+                                     }
+                                 ]
+                  },
+    "hover_jet_close":  {
+                            "subtitle":  "subtitles.aerowalker.hover_jet",
+                            "sounds":  [
+                                           {
+                                               "name":  "aerowalker:hover_jet_close",
+                                               "stream":  false
+                                           }
+                                       ]
+                        }
 }
