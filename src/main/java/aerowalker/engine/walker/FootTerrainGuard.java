@@ -111,6 +111,64 @@ public final class FootTerrainGuard {
         }
         return true;
     }
+     
+
+    public static void arrestProjectedPenetration(WalkerCoreBlockEntity c,ServerSubLevel hull,RigidBodyHandle h,double dt) {
+        if(!FootContactDrive.standaloneGround(c)||!c.groundPoseValid(hull)||!h.isValid()||!Double.isFinite(dt)||dt<=0||dt>.1)return;
+        boolean overloaded=PlatformSupport.overloaded(c);
+        double scale=WalkerFrame.scaleOf(hull.logicalPose());
+        var v=c.toSurface.transform(h.getLinearVelocity(new Vector3d())).div(scale);
+        if(!v.isFinite())return;
+        double gravity=Math.max(0,-c.toSurface.transform(new Vector3d(DimensionPhysicsData.getGravity(hull.getLevel()))).y/scale);
+         
+         
+        boolean falling=Math.min(v.y,c.projectedPreStepY) < -1.4;
+        if(!overloaded&&!falling&&c.projectedLandingState!=1){
+            if(v.y>.35)c.projectedLandingState=0;
+            return;
+        }
+        double distance=Math.max(.08,Math.max(0,-v.y)*dt+gravity*dt*dt+.03);
+        if(falling||c.projectedLandingState==1)distance=Math.max(.40,distance);
+        double gap=Double.POSITIVE_INFINITY;
+        var own=GroundProbe.ownIds(c,hull);
+        for(var l:c.walking()){
+            if(l.damaged||l.heldElsewhere()||l.built.footPlot==null)continue;
+            if(l.jumpReleased&&!falling&&c.projectedLandingState!=1)continue;
+            var part=foot(c,l);if(part==null)continue;
+            for(Vec3 offset:GroundProbe.supportOffsets(c,l)){
+                Vec3 p=WalkerFrame.intoFrame(c.toSurface,scale,part.logicalPose().transformPosition(l.built.footPlot.add(offset)));
+                 
+                int last=l.built.segments.size()-1;
+                if(l.built.prevDesired!=null&&l.built.prevDesiredRot!=null&&last<l.built.prevDesired.length&&last<l.built.prevDesiredRot.length&&l.built.prevDesired[last]!=null&&l.built.prevDesiredRot[last]!=null){
+                    var origin=part.logicalPose().rotationPoint();
+                    Vec3 plot=l.built.footPlot.add(offset);
+                    var local=new Vector3d(plot.x-origin.x(),plot.y-origin.y(),plot.z-origin.z()).mul(part.logicalPose().scale());
+                    var rotated=l.built.prevDesiredRot[last].transform(local);
+                    p=WalkerFrame.intoFrame(c.toSurface,scale,l.built.prevDesired[last].add(rotated.x,rotated.y,rotated.z));
+                }
+                 
+                boolean inside=GroundProbe.insideTerrain(c,hull,p.add(0,.008,0),own,l);
+                var hit=GroundProbe.down(c,hull,p,inside?.35:.05,distance,own);
+                if(hit!=null){gap=Math.min(gap,p.y-hit.point().y);continue;}
+                if(inside){double depth=exitDepth(c,hull,l,p.add(0,.008,0),own);gap=Math.min(gap,Double.isFinite(depth)?-.008-depth:-.25);}
+            }
+        }
+        if(falling&&((c.projectedLandingState==0&&(c.stanceCount==0||c.airTicks>0||gap>.20))||(c.projectedLandingState==2&&gap>.35)))c.projectedLandingState=1;
+        if(!Double.isFinite(gap))return;
+        double allowed=Double.NEGATIVE_INFINITY;
+        if(overloaded)allowed=aerowalker.engine.core.PlatformLoad.penetrationVelocity(gap,gravity,dt);
+        if(c.projectedLandingState==1) {
+             
+             
+            double landing=aerowalker.engine.core.PlatformLoad.landingVelocity(gap,gravity,dt);
+            allowed=Math.max(allowed,landing);
+            if(gap<=.04&&Math.max(v.y,landing)>=-.15) {
+                c.projectedLandingState=2;
+                c.motionFallSpeed=Math.max(c.motionFallSpeed,Math.max(0,-Math.min(v.y,c.projectedPreStepY)));
+            }
+        }
+        if(v.y<allowed)h.addLinearAndAngularVelocity(c.toSurface.transformInverse(new Vector3d(0,(allowed-v.y)*scale,0)),new Vector3d());
+    }
     public static void arrestFall(WalkerCoreBlockEntity c,ServerSubLevel hull,RigidBodyHandle h,double dt) {
         if(FootContactDrive.standaloneGround(c)||!active(c)||!c.groundPoseValid(hull)||c.swimming||!Double.isFinite(dt)||dt<=0||dt>.1)return;
         double scale=WalkerFrame.scaleOf(hull.logicalPose());

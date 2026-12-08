@@ -32,6 +32,7 @@ public final class LegRuntime implements aerowalker.legs.LiveOffsetLeg {
    public State state;
    public boolean grounded;
    public boolean damaged;
+   public double loadUnits=1;
    public Vec3 anchor;
    public double plantedSoleYaw=Double.NaN;
    public long plantedSoleLanding=Long.MIN_VALUE;

@@ -11,7 +11,7 @@ Place the following mod JARs in the `Required` folder:
 
 - Create 6.0.10
 - Sable 2.0.6
-- Create Aeronautics 1.3.2
+- Create Aeronautics 1.3.3
 
 ![Required Mods](Required/Required%20Mods.png)
 

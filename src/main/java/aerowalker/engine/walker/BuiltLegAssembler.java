@@ -92,13 +92,30 @@ public final class BuiltLegAssembler {
          List<ChainInfo> chains = new ArrayList<>();
 
          List<BlockPos> rootJoints = roots(view, hull);
-         budget.limbs(rootJoints.size());
          for(BlockPos root : rootJoints) {
+            boolean shared=false;
+            for(ChainInfo existing:chains){
+               JointInfo first=existing.joints.getFirst();
+               if(existing.segments.getFirst().contains(root.relative(view.state(root).getValue(LegJointBlock.FACING)))&&parallel(view,first.pos,root)){shared=true;break;}
+            }
+            if(shared)continue;
+            budget.limbs(chains.size()+1);
             ChainInfo chain = walkChain(view, root, used, budget);
             if (chain == null) throw new AssemblyBudget.Rejected("A limb shares blocks with another limb or has no moving segment. Separate the limbs with Honey Glue.");
             chains.add(chain);
          }
 
+          
+         for(ChainInfo chain:chains)for(JointInfo joint:chain.joints){
+            Set<BlockPos> parent=joint.parentSet<0?hull:chain.segments.get(joint.parentSet);
+            Set<BlockPos> child=chain.segments.get(joint.childSet);
+            Axis row=null;
+            for(BlockPos cell:parent)if(parallel(view,joint.pos,cell)&&child.contains(cell.relative(joint.facing))){
+               Axis axis=cell.getX()!=joint.pos.getX()?Axis.X:cell.getY()!=joint.pos.getY()?Axis.Y:Axis.Z;
+               if(row!=null&&row!=axis)throw new AssemblyBudget.Rejected("Reinforcing hinges must form one shared axle, not a two-axis grid.");
+               row=axis;
+            }
+         }
          Vec3 fwd = Vec3.atLowerCornerOf(facing.getNormal());
          Vec3 right = Vec3.atLowerCornerOf(facing.getClockWise().getNormal());
          double cx = (double)0.0F;
@@ -166,8 +183,19 @@ public final class BuiltLegAssembler {
          }
       }
 
-      out.sort(Comparator.comparingLong(BlockPos::asLong));
+      out.sort(Comparator.comparingInt((BlockPos p)->view.priority(p)).thenComparingLong(BlockPos::asLong));
       return out;
+   }
+
+   private static boolean parallel(View view,BlockPos a,BlockPos b){
+      var x=view.state(a);var y=view.state(b);
+      if(a.equals(b)||x.getBlock().getClass()!=LegJointBlock.class||y.getBlock().getClass()!=LegJointBlock.class||((LegJointBlock)x.getBlock()).isSwivel()||((LegJointBlock)y.getBlock()).isSwivel())return false;
+      Direction face=x.getValue(LegJointBlock.FACING);
+      if(face!=y.getValue(LegJointBlock.FACING)||view.offset(a)!=view.offset(b)||view.mode(a)!=view.mode(b)||view.mode(a)==LimbMode.ARM)return false;
+      int dx=b.getX()-a.getX(),dy=b.getY()-a.getY(),dz=b.getZ()-a.getZ();
+      if((dx==0?0:1)+(dy==0?0:1)+(dz==0?0:1)!=1)return false;
+      Axis axle=dx!=0?Axis.X:dy!=0?Axis.Y:Axis.Z;
+      return axle!=face.getAxis()&&(view.axle(a)==null||view.axle(a).getAxis()==axle)&&(view.axle(b)==null||view.axle(b).getAxis()==axle);
    }
 
    private static @Nullable ChainInfo walkChain(View view, BlockPos rootJoint, Set<BlockPos> used, AssemblyBudget budget) {
@@ -206,7 +234,7 @@ public final class BuiltLegAssembler {
             }
          }
 
-         exits.sort(Comparator.comparingLong(BlockPos::asLong));
+         exits.sort(Comparator.comparingInt((BlockPos p)->view.priority(p)).thenComparingLong(BlockPos::asLong));
          if (exits.size() == 1) {
             next = exits.get(0);
             continue;
@@ -235,6 +263,7 @@ public final class BuiltLegAssembler {
 
          for(BlockPos p : exits) {
             if (!p.equals(next)) {
+               if(next!=null&&parallel(view,next,p)&&nextTree.contains(p.relative(view.state(p).getValue(LegJointBlock.FACING))))continue;
                Set<BlockPos> exclude = new HashSet<>(used);
                exclude.addAll(nextTree);
                Set<BlockPos> branch = gatherAll(view, p.relative((Direction)view.state(p).getValue(LegJointBlock.FACING)), exclude, budget);
@@ -411,6 +440,8 @@ public final class BuiltLegAssembler {
                throw new AssemblyBudget.Rejected("Glue the ordinary blocks on the moving side of each joint, or disable Safe Attachments.");
          }
 
+         public @Nullable Direction axle(BlockPos pos) {return level.getBlockEntity(pos) instanceof LegJointBlockEntity j?HingeOrientation.explicit(j):null;}
+
          public int offset(BlockPos pos) {
             BlockEntity var3 = level.getBlockEntity(pos);
             int var10000;
@@ -495,6 +526,11 @@ public final class BuiltLegAssembler {
          if (problem != null) {
             return problem;
          } else {
+            List<TerrainProbe.Ground> initialGround = new ArrayList<>();
+            for(Planned p:plan.legs){
+               var hit=TerrainProbe.down(level,p.chain.foot.add(0,-.01,0),4,(SubLevel)null);
+               initialGround.add(hit!=null&&TerrainProbe.standable(hit)&&!plan.isArm(p)?hit:null);
+            }
             ServerSubLevel hull = splitWithGlue(level, corePos, plan.hull, bounds(plan.hull));
             Vec3 hullOff = offsetOf(hull, Vec3.atCenterOf(corePos), (SubLevel)null, Vec3.ZERO);
             List<List<ServerSubLevel>> segs = new ArrayList<>();
@@ -519,8 +555,10 @@ public final class BuiltLegAssembler {
 
             for(int i=0;i<legs.size();i++) {
                LegRuntime leg=legs.get(i);
-               leg.anchor=plan.legs.get(i).chain.foot;
-               leg.grounded=false;
+               var hit=initialGround.get(i);
+               leg.anchor=hit==null?plan.legs.get(i).chain.foot:hit.point();
+               leg.grounded=hit!=null;
+               if(hit!=null)leg.friction=hit.friction();
             }
 
             BlockPos corePlot = BlockPos.containing(Vec3.atCenterOf(corePos).subtract(hullOff));
@@ -533,9 +571,8 @@ public final class BuiltLegAssembler {
                BuiltLegDriver.updateActualFeet(core,level);
                for(LegRuntime leg:legs){
                   if(leg.arm||leg.actualFoot==null)continue;
-                  leg.anchor=leg.actualFoot;
-                  var hit=aerowalker.legs.GroundProbe.contact(core,hull,leg,leg.actualFoot,.40,.25);
-                  if(hit!=null&&aerowalker.legs.MotionProfile.soleContact(leg.actualFoot.y-hit.point().y,0)){
+                  var hit=aerowalker.legs.GroundProbe.plannedContact(core,hull,leg,leg.actualFoot,.40,4);
+                  if(hit!=null&&TerrainProbe.standable(hit)){
                      leg.anchor=hit.point();leg.friction=hit.friction();leg.grounded=true;
                   }
                }
@@ -596,6 +633,29 @@ public final class BuiltLegAssembler {
             ServerSubLevel child = (ServerSubLevel)s.get(j.childSet);
             Vec3 parentPlot = centre.subtract(parentOff);
             axis = HingeOrientation.assemblyAxis(level, parentPlot, axis);
+            Set<BlockPos> parentCells=j.parentSet<0?plan.hull:p.chain.segments.get(j.parentSet);
+            Set<BlockPos> childCells=p.chain.segments.get(j.childSet);
+            BlockEntity primary=level.getBlockEntity(BlockPos.containing(parentPlot));
+            if(!plan.isArm(p)&&primary instanceof LegJointBlockEntity hinge&&hinge.getBlockState().getBlock().getClass()==LegJointBlock.class&&!j.swivel){
+                
+               var aliases=new ArrayList<BlockPos>();Vec3 row=null;
+               Direction face=hinge.getBlockState().getValue(LegJointBlock.FACING);
+               Direction explicit=HingeOrientation.explicit(hinge);
+               for(BlockPos cell:parentCells){
+                  if(cell.equals(j.pos)||!childCells.contains(cell.relative(face)))continue;
+                  Vec3 d=Vec3.atLowerCornerOf(cell.subtract(j.pos));
+                  if((d.x==0?0:1)+(d.y==0?0:1)+(d.z==0?0:1)!=1)continue;
+                  var dir=Direction.getNearest(d.x,d.y,d.z);if(dir.getAxis()==face.getAxis()||explicit!=null&&explicit.getAxis()!=dir.getAxis())continue;
+                  var aliasPos=BlockPos.containing(Vec3.atCenterOf(cell).subtract(parentOff));
+                  if(!(level.getBlockEntity(aliasPos) instanceof LegJointBlockEntity extra)||extra.getBlockState().getBlock()!=hinge.getBlockState().getBlock()||extra.getBlockState().getValue(LegJointBlock.FACING)!=face||extra.restOffset()!=hinge.restOffset()||extra.limbMode()!=hinge.limbMode())continue;
+                  var axle=HingeOrientation.explicit(extra);if(axle!=null&&axle.getAxis()!=dir.getAxis())continue;
+                  Vec3 line=Vec3.atLowerCornerOf(dir.getNormal());if(row!=null&&Math.abs(row.dot(line))<.99)continue;
+                  row=line;aliases.add(aliasPos);
+               }
+               if(row!=null){if(row.dot(axis)<0)row=row.scale(-1);axis=row;
+                  for(BlockPos pos:aliases)if(level.getBlockEntity(pos) instanceof LegJointBlockEntity extra){extra.setChild(child.getUniqueId(),axis,extra.mount());extra.setInArm(false);}
+               }
+            }
             joints.add(new BuiltLeg.Joint(parent.getUniqueId(), child.getUniqueId(), parentPlot, centre.subtract((Vec3)o.get(j.childSet)), axis, j.swivel));
             BlockEntity var27 = level.getBlockEntity(BlockPos.containing(parentPlot));
             if (var27 instanceof LegJointBlockEntity jbe) {
@@ -750,7 +810,10 @@ public final class BuiltLegAssembler {
          }
 
          Direction facing = HingeOrientation.heading((Direction)be.getBlockState().getValue(WalkerCoreBlock.FACING), be);
+         var primaryPlots=new HashSet<BlockPos>();
+         for(var limb:be.legs)for(var joint:limb.built.joints)primaryPlots.add(BlockPos.containing(joint.parentPlot));
          Plan plan = analyse(new View() {
+            public int priority(BlockPos pos){Source src=rest.get(pos);return src!=null&&primaryPlots.contains(src.plot)?0:1;}
             public BlockState state(BlockPos pos) {
                Source s = (Source)rest.get(pos);
                return s != null ? s.state : Blocks.AIR.defaultBlockState();
@@ -759,6 +822,8 @@ public final class BuiltLegAssembler {
             public boolean assemblable(BlockPos pos, BlockState state) {
                return WalkerAssembler.canCarry(state);
             }
+
+            public @Nullable Direction axle(BlockPos pos) {Source s=rest.get(pos);return s!=null&&level.getBlockEntity(s.plot) instanceof LegJointBlockEntity j?HingeOrientation.explicit(j):null;}
 
             public int offset(BlockPos pos) {
                Source s = (Source)rest.get(pos);
@@ -970,9 +1035,12 @@ public final class BuiltLegAssembler {
    public static void confirmedBreak(WalkerCoreBlockEntity c,ServerLevel level,ServerSubLevel body,BlockPos broken) {
       var container=SubLevelContainer.getContainer(level);
       if(container==null||!(dev.ryanhcode.sable.Sable.HELPER.getContaining(level,c.getBlockPos()) instanceof ServerSubLevel hull))return;
-      if(!body.isRemoved()&&body!=hull&&c.legs.stream().anyMatch(l->l.built.segments.contains(body.getUniqueId())))splitDisconnected(c,level,body);
+      WalkerStructure.rebindRoots(c,level,hull);
+      c.invalidateGroundSupport();aerowalker.Propulsion.invalidate(c);
+      if(!body.isRemoved()&&(body==hull||c.legs.stream().anyMatch(l->l.built.segments.contains(body.getUniqueId()))))splitDisconnected(c,level,body,broken);
       pruneBroken(c,level,hull,body.getUniqueId(),broken);
-      c.structureSignature=BuiltLegDriver.signature(c,level,hull);c.seenEdits=edits();
+      boolean liveDynamic=c.legs.stream().anyMatch(l->!l.damaged&&l.built.dynamicFoot()&&l.built.segments.contains(body.getUniqueId()));
+      if(!liveDynamic){c.structureSignature=BuiltLegDriver.signature(c,level,hull);c.seenEdits=edits();}
       c.totalMass=BuiltLegDriver.totalMass(c,level,hull);
    }
 
@@ -984,7 +1052,7 @@ public final class BuiltLegAssembler {
       return BlockPos.containing(j.childPlot).relative(state.getValue(LegJointBlock.FACING));
    }
 
-   private static void splitDisconnected(WalkerCoreBlockEntity c,ServerLevel level,ServerSubLevel body) {
+   private static void splitDisconnected(WalkerCoreBlockEntity c,ServerLevel level,ServerSubLevel body,BlockPos broken) {
       var box=body.getPlot().getBoundingBox();
       long sx=(long)box.maxX()-box.minX()+1,sy=(long)box.maxY()-box.minY()+1,sz=(long)box.maxZ()-box.minZ()+1;
       long budget=WalkersConfig.maxBlocks();
@@ -992,14 +1060,35 @@ public final class BuiltLegAssembler {
       Set<BlockPos> cells=new HashSet<>();
       for(int x=box.minX();x<=box.maxX();x++)for(int y=box.minY();y<=box.maxY();y++)for(int z=box.minZ();z<=box.maxZ();z++){
          var p=new BlockPos(x,y,z);if(!level.isLoaded(p))return;
-         if(!level.getBlockState(p).isAir()){cells.add(p);if(cells.size()>budget)return;}
+         if(!level.getBlockState(p).isAir()&&dev.ryanhcode.sable.Sable.HELPER.getContaining(level,p)==body){cells.add(p);if(cells.size()>budget)return;}
       }
       if(cells.size()<2)return;
-      BlockPos seed=null;
-      for(var l:c.legs)for(var j:l.built.joints)if(j.child.equals(body.getUniqueId())){var s=childSeed(level,j);if(s!=null&&cells.contains(s))seed=s;}
+       
+       
+       
+      BlockPos seed=dev.ryanhcode.sable.Sable.HELPER.getContaining(level,c.getBlockPos())==body?c.getBlockPos():null;
+      if(seed!=null&&!cells.contains(seed))return;
+      if(seed==null){
+      BuiltLeg.Joint incoming=null;
+      for(var l:c.legs)for(var j:l.built.joints)if(j.child.equals(body.getUniqueId())){
+         if(incoming!=null&&!incoming.parent.equals(j.parent))return;
+         incoming=j;
+      }
+      if(incoming==null||!LegAnchorLinks.jointPresent(level,incoming))return;
+      var mount=childSeed(level,incoming);
+      if(mount!=null&&mount.equals(broken)&&!cells.contains(mount))return;
+      if(mount!=null&&cells.contains(mount))seed=mount;
+      else {
+          
+          
+         Vec3 pivot=mount!=null?Vec3.atCenterOf(mount):incoming.childPlot;
+         seed=DamageTopology.nearest(cells,p->Vec3.atCenterOf(p).distanceToSqr(pivot),Comparator.comparingLong(BlockPos::asLong));
+      }
+      }
+      if(seed==null)return;
       var groups=DamageTopology.components(cells,seed,p->{var adjacent=new ArrayList<BlockPos>(6);for(var d:Direction.values())adjacent.add(p.relative(d));return adjacent;});
       if(groups.size()<2)return;
-      Set<BlockPos> keep=seed!=null?groups.getFirst():groups.stream().max(Comparator.comparingInt(Set::size)).orElseThrow();
+      Set<BlockPos> keep=groups.getFirst();
       for(var component:groups)if(component!=keep){
          BlockPos anchor=component.stream().min(Comparator.comparingLong(BlockPos::asLong)).orElseThrow();
          if(dev.ryanhcode.sable.Sable.HELPER.getContaining(level,anchor)==body){
@@ -1018,7 +1107,7 @@ public final class BuiltLegAssembler {
                         joint.setChild(moved.child,moved.axis,joint.mount());
                   }
                }
-               if(!b.segments.isEmpty()&&b.segments.getLast().equals(body.getUniqueId())&&component.contains(b.footBlockPlot())){
+               if(!b.dynamicFoot()&&!b.segments.isEmpty()&&b.segments.getLast().equals(body.getUniqueId())&&component.contains(b.footBlockPlot())){
                   b.passive=true;leg.damaged=true;leg.grounded=false;
                }
             }
@@ -1026,16 +1115,58 @@ public final class BuiltLegAssembler {
       }
    }
 
+   private static final java.util.Set<WalkerCoreBlockEntity> DAMAGE_QUEUED=java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+   private static boolean lostJoint(ServerLevel level,dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer container,BuiltLeg.Joint j) {
+      if(!LegAnchorLinks.jointPresent(level,j))return true;
+      var pos=BlockPos.containing(j.parentPlot);
+      if(level.isLoaded(pos)&&level.getBlockEntity(pos) instanceof LegJointBlockEntity joint&&joint.child()!=null&&!j.child.equals(joint.child()))return true;
+      var body=container.getSubLevel(j.child);
+      if(body instanceof ServerSubLevel child && child.isRemoved())return true;
+       
+       
+      var seed=childSeed(level,j);
+      if((body==null || body instanceof ServerSubLevel child && ConstraintGuard.empty(child)) && seed!=null && level.isLoaded(seed)) {
+         var actual=dev.ryanhcode.sable.Sable.HELPER.getContaining(level,seed);
+         return actual!=null&&!j.child.equals(actual.getUniqueId()) || body instanceof ServerSubLevel && level.getBlockState(seed).isAir();
+      }
+      return false;
+   }
+
+   public static void queueDamageCheck(WalkerCoreBlockEntity c,ServerLevel level,ServerSubLevel hull) {
+      if(c.legs.isEmpty()||DAMAGE_QUEUED.contains(c))return;
+      var container=SubLevelContainer.getContainer(level);if(container==null)return;
+      boolean broken=false;
+      for(var l:c.legs){var b=l.built;
+         UUID parent=hull.getUniqueId();
+         for(var j:b.joints){if(!parent.equals(j.parent)||lostJoint(level,container,j)){broken=true;break;}parent=j.child;}
+         if(broken)break;
+      }
+      if(!broken)return;
+      DAMAGE_QUEUED.add(c);
+      WalkerDeferred.later(()->{
+         DAMAGE_QUEUED.remove(c);
+         if(!c.isRemoved()&&dev.ryanhcode.sable.Sable.HELPER.getContaining(level,c.getBlockPos()) instanceof ServerSubLevel current){
+            WalkerStructure.rebindRoots(c,level,current);
+            pruneBroken(c,level,current,null,null);
+            c.totalMass=BuiltLegDriver.totalMass(c,level,current);
+         }
+      });
+   }
+
    private static void pruneBroken(WalkerCoreBlockEntity c,ServerLevel level,ServerSubLevel hull,@Nullable UUID edited,@Nullable BlockPos broken) {
       var container=SubLevelContainer.getContainer(level);if(container==null)return;
       List<LegRuntime> kept=new ArrayList<>(),detached=new ArrayList<>();List<Integer> cuts=new ArrayList<>();List<UUID> roots=new ArrayList<>();
-      for(var l:c.legs){var b=l.built;int cut=b.joints.size();boolean gap=false;
+      for(var l:c.legs){var b=l.built;int cut=b.joints.size();boolean gap=false;boolean rootSplit=false;
          for(int i=0;i<b.joints.size();i++){
             var j=b.joints.get(i);
+            if(i==0&&!hull.getUniqueId().equals(j.parent)){cut=0;gap=true;rootSplit=true;break;}
             if(i>0&&!b.joints.get(i-1).child.equals(j.parent)){cut=i;gap=true;break;}
             var seed=childSeed(level,j);
-            boolean lostSeed=edited!=null&&edited.equals(j.child)&&seed!=null&&level.isLoaded(seed)&&level.getBlockState(seed).isAir();
-            if(!LegAnchorLinks.jointPresent(level,j)||lostSeed){cut=i;break;}
+            boolean editedChild=edited!=null&&edited.equals(j.child);
+            boolean lostSeed=editedChild&&seed!=null&&seed.equals(broken)&&level.isLoaded(seed)&&level.getBlockState(seed).isAir();
+            boolean lostBody=editedChild&&(!(container.getSubLevel(j.child) instanceof ServerSubLevel child)||ConstraintGuard.empty(child));
+            if(lostJoint(level,container,j)||lostSeed||lostBody){cut=i;break;}
          }
          if(cut==b.joints.size()){
             if(edited!=null&&!l.configuredArm&&!b.dynamicFoot()&&!b.segments.isEmpty()&&edited.equals(b.segments.getLast())&&broken!=null&&broken.equals(b.footBlockPlot())){b.passive=true;l.damaged=true;l.grounded=false;c.setChanged();}
@@ -1043,7 +1174,7 @@ public final class BuiltLegAssembler {
          }
          BuiltLegDriver.releaseFilters(b);detached.add(l);
          var joint=b.joints.get(cut);var pos=BlockPos.containing(joint.parentPlot);
-         cuts.add(gap?cut:cut+1);roots.add(gap?joint.parent:joint.child);
+         cuts.add(gap?cut:cut+1);roots.add(rootSplit?joint.child:gap?joint.parent:joint.child);
          if(!gap&&level.isLoaded(pos)&&level.getBlockEntity(pos) instanceof LegJointBlockEntity be&&joint.child.equals(be.child()))be.setChild(null,null,be.mount());
          if(cut>0){
             var prefix=new BuiltLeg(new ArrayList<>(b.joints.subList(0,cut)),new ArrayList<>(b.segments.subList(0,cut)),
@@ -1055,8 +1186,15 @@ public final class BuiltLegAssembler {
             kept.add(new LegRuntime(prefix,l.baseYaw,l.order,l.side,l.configuredArm));
          }
       }
-      if(detached.isEmpty()){LegRuntime.countLegs(c.legs);return;}
-      WalkerSnap.release(c);c.setLegs(kept);c.stanceCount=0;c.stanceCoreHeight=Double.NaN;c.supportPoint=null;
+      if(detached.isEmpty()){
+         LegRuntime.countLegs(c.legs);
+         if(edited!=null&&c.legs.stream().anyMatch(l->l.built.passive&&l.built.segments.contains(edited))){
+            WalkerSnap.release(c);NativeArmDrive.prepare(c,hull);LegAnchorLinks.prepare(c);
+            c.setChanged();c.syncToClients();
+         }
+         return;
+      }
+      WalkerSnap.release(c);c.setLegs(kept);c.invalidateGroundSupport();
       for(var h:c.crossFilters)if(h.isValid())h.remove();c.crossFilters.clear();
       NativeArmDrive.prepare(c,hull);LegAnchorLinks.prepare(c);c.jointsReady=BuiltLegDriver.ensureContactFilters(c,level);
       WalkerCargo.update(c,hull);WalkerCargo.updateGrips(c);
@@ -1108,6 +1246,9 @@ public final class BuiltLegAssembler {
       default boolean assemblable(BlockPos pos, BlockState state) {
          return WalkerAssembler.canAssembleState(state);
       }
+
+      default int priority(BlockPos pos){return 1;}
+      default @Nullable Direction axle(BlockPos pos) {return null;}
 
       default int offset(BlockPos pos) {
          return 0;
@@ -1164,7 +1305,7 @@ public final class BuiltLegAssembler {
   return child;
  }
 
- private static void moveWithGlue(ServerLevel level,SubLevelAssemblyHelper.AssemblyTransform transform,Iterable<BlockPos> cells){
+ static void moveWithGlue(ServerLevel level,SubLevelAssemblyHelper.AssemblyTransform transform,Iterable<BlockPos> cells){
   var selected=new java.util.LinkedHashSet<BlockPos>();for(var p:cells)selected.add(p.immutable());
   var snapshot=NativeHoneyGlue.captureMoves(level,selected);
   SubLevelAssemblyHelper.moveBlocks(level,transform,selected);

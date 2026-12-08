@@ -100,6 +100,15 @@ public abstract class MergingGlueMixin {
             this.walkers$letGo(level, self.getBlockPos());
             return;
          }
+         if (walkerBody(level, this.partnerPosition)
+             && Sable.HELPER.getContaining(level,self.getBlockPos()) instanceof ServerSubLevel detached) {
+            if(!aerowalker.engine.walker.WalkerRemnants.prepareDetachedMerge(level,detached)) {
+                
+               ci.cancel();
+               return;
+            }
+            aerowalker.engine.walker.BuiltLegAssembler.markEdited();
+         }
       }
 
    }

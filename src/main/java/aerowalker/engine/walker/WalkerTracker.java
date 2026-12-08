@@ -41,7 +41,15 @@ public final class WalkerTracker {
    }
 
    public static @Nullable BlockPos coreOf(SubLevel subLevel) {
-      return (BlockPos)CORES.get(subLevel.getUniqueId());
+      BlockPos pos=CORES.get(subLevel.getUniqueId());
+      if(pos!=null && subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel server){
+         var level=server.getLevel();
+         if(level.isLoaded(pos)&&(!(level.getBlockEntity(pos) instanceof WalkerCoreBlockEntity c)||c.isRemoved()
+             || dev.ryanhcode.sable.Sable.HELPER.getContaining(level,pos)!=subLevel)){
+            CORES.remove(subLevel.getUniqueId(),pos);return null;
+         }
+      }
+      return pos;
    }
 
    public static @Nullable WalkerCoreBlockEntity owner(Level level, UUID body) {
@@ -55,7 +63,9 @@ public final class WalkerTracker {
    }
 
    public static boolean isWalkerBody(Level level, UUID body) {
-      if (CORES.containsKey(body)) {
+      BlockPos tracked=CORES.get(body);
+      var hull=tracked==null||!level.isLoaded(tracked)?null:dev.ryanhcode.sable.Sable.HELPER.getContaining(level,tracked);
+      if (hull!=null && hull.getUniqueId().equals(body) && level.getBlockEntity(tracked) instanceof WalkerCoreBlockEntity c && !c.isRemoved()) {
          return true;
       } else {
          for(BlockPos core : new HashSet<>(CORES.values())) {

@@ -129,8 +129,8 @@ public final class GroundLimbSafety {
     record RouteCommand(double steer,double speed){}
     private static final class Route {
         final Vec3 origin,direction;
-        Vec3 heading;
-        long scan=Long.MIN_VALUE;
+        Vec3 heading,lastForward;
+        long scan=Long.MIN_VALUE,lastPoseTick=Long.MIN_VALUE;
         boolean clear=true;
         double steer;
         Route(Vec3 origin,Vec3 direction){this.origin=origin;this.direction=direction;this.heading=direction;}
@@ -150,6 +150,15 @@ public final class GroundLimbSafety {
         Route route=ROUTES.computeIfAbsent(c,k->new Route(center,forward));
         if(!c.groundPoseValid(hull))return new RouteCommand(0,0);
         var level=hull.getLevel();long now=level.getGameTime();
+        if(!c.swimming&&route.lastForward!=null&&now>route.lastPoseTick) {
+            double change=Math.atan2(route.lastForward.z*forward.x-route.lastForward.x*forward.z,route.lastForward.dot(forward));
+            if(aerowalker.legs.WalkerBalance.externalHeadingChange(change,c.yawRate,(now-route.lastPoseTick)*.05)) {
+                 
+                route=new Route(center,forward);
+                ROUTES.put(c,route);
+            }
+        }
+        route.lastForward=forward;route.lastPoseTick=now;
         if(route.scan==Long.MIN_VALUE||now-route.scan>=3){
             route.scan=now;
             Vec3 along=route.direction,side=new Vec3(-along.z,0,along.x);

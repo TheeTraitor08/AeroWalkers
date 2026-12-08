@@ -10,7 +10,7 @@ public final class ControlState {
  private static final Map<WalkerCoreBlockEntity,Long> MANUAL=Collections.synchronizedMap(new WeakHashMap<>());
  private static final Map<WalkerCoreBlockEntity,Boolean> TOP_OWNED=Collections.synchronizedMap(new WeakHashMap<>());
  private static final Map<WalkerCoreBlockEntity,Command> ACTIVE=Collections.synchronizedMap(new WeakHashMap<>());
- public record Command(double throttle,double steer,int height){}
+ public record Command(double throttle,double steer,double strafe,int height){}
  public static void manual(WalkerCoreBlockEntity c){if(c.getLevel()!=null)MANUAL.put(c,c.getLevel().getGameTime());ACTIVE.remove(c);TOP_OWNED.remove(c);}
  public static Command get(WalkerCoreBlockEntity c){return c.parked?null:ACTIVE.get(c);}
  public static void parked(WalkerCoreBlockEntity c){ACTIVE.remove(c);}
@@ -24,12 +24,14 @@ public final class ControlState {
   }
   if(manual||!present||!c.isPowered()||c.parked)return;
   double throttle=action[1]-action[2],steer=action[3]-action[4];int height=(int)Math.round(action[5]*15);boolean owned=Boolean.TRUE.equals(TOP_OWNED.get(c));
-  boolean any=Arrays.stream(action,1,11).anyMatch(v->v>0);
+  boolean any=Arrays.stream(action,1,action.length).anyMatch(v->v>0);
+  var axes=aerowalker.legs.RedstoneDrive.axes(steer,action[8]>0,action[11],action[12]);
+  steer=axes.steer();double strafe=axes.strafe(),sideKey=axes.sideKey();boolean crab=axes.crab();
   if(height==0&&owned){TOP_OWNED.remove(c);if(c.flying)WalkerFlight.toggle(c,sub,c.walking(),true);}
   if(height>0&&hasFlight){if(!owned){TOP_OWNED.put(c,true);if(!c.flying)WalkerFlight.toggle(c,sub,c.walking(),true);}if(c.flying)c.hoverHeight=2+6*(height-1)/14.0;}
   if(!any&&!owned&&previous==null)return;
   int gear=WalkerBrain.maxGear(c.walkerRpm());
-  int keys=(throttle>0?WalkerBrain.KEY_FORWARD:throttle<0?WalkerBrain.KEY_BACK:0)|(steer>0?WalkerBrain.KEY_LEFT:steer<0?WalkerBrain.KEY_RIGHT:0)|(action[6]>0?WalkerBrain.KEY_JUMP:0)|(action[7]>0?WalkerBrain.KEY_GALLOP:0)|(action[8]>0?WalkerBrain.KEY_CRAB:0)|(action[9]>0?WalkerBrain.KEY_UP:0)|(action[10]>0?WalkerBrain.KEY_DOWN:0)|(gear<<WalkerBrain.GEAR_SHIFT);
-  c.receiveInput(keys,t);if(any)ACTIVE.put(c,new Command(throttle,steer,height));
+  int keys=(throttle>0?WalkerBrain.KEY_FORWARD:throttle<0?WalkerBrain.KEY_BACK:0)|(sideKey>0?WalkerBrain.KEY_LEFT:sideKey<0?WalkerBrain.KEY_RIGHT:0)|(action[6]>0?WalkerBrain.KEY_JUMP:0)|(action[7]>0?WalkerBrain.KEY_GALLOP:0)|(crab?WalkerBrain.KEY_CRAB:0)|(action[9]>0?WalkerBrain.KEY_UP:0)|(action[10]>0?WalkerBrain.KEY_DOWN:0)|(gear<<WalkerBrain.GEAR_SHIFT);
+  c.receiveInput(keys,t);if(any)ACTIVE.put(c,new Command(throttle,steer,strafe,height));
  }
 }

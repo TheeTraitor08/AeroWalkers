@@ -139,6 +139,7 @@ public class WalkerCoreBlockEntity extends KineticBlockEntity implements BlockEn
    public double motionRoll;
    public double motionPitch;
    public double motionBob;
+   public double terrainWalkPace=1;
    public double motionLanding, motionFallSpeed;
    private long gaitSampleTick = Long.MIN_VALUE;
    public double gaitSampleTime, gaitSampleDt = .05;
@@ -164,6 +165,11 @@ public class WalkerCoreBlockEntity extends KineticBlockEntity implements BlockEn
    public double parkGoal;
    public double load = (double)1.0F;
    public double totalMass;
+    
+   public double lastSupportHullMass=Double.NaN, lastSupportAssemblyMass=Double.NaN;
+   public double massSettleTime;
+   public double lastSupportVerticalSpeed=Double.NaN, projectedPreStepY;
+   public int projectedLandingState;  
    public int unpoweredTicks;
    public boolean spreadForParked;
    public final Vector3d targetVelocity = new Vector3d();
@@ -182,6 +188,9 @@ public class WalkerCoreBlockEntity extends KineticBlockEntity implements BlockEn
    public double supportScale = (double)1.0F;
    public @Nullable Vec3 supportPoint;
    public Vec3 assemblyComOffset=Vec3.ZERO;
+   public List<double[]> groundFootprint=List.of();
+   public int groundFootCount;
+   public double groundLoadUnits;
    public boolean jumpCharging;
    public double jumpCharge;
    public int jumpAim;
@@ -208,8 +217,16 @@ public class WalkerCoreBlockEntity extends KineticBlockEntity implements BlockEn
       return up.isFinite() && up.dot(surfaceUp) > .42;
    }
 
+   public void invalidateGroundSupport() {
+      stanceCount=0; stanceCoreHeight=Double.NaN; stanceHeightTick=Long.MIN_VALUE; supportPoint=null; groundFootprint=List.of(); groundFootCount=0; groundLoadUnits=0;
+      heightError=0; groundFallRate=0; targetVelocity.zero();
+      comSupported=false; supportScale=0; tippingOver=false;
+      motionRoll=0; motionPitch=0; motionBob=0; motionWasSupported=false;
+   }
+
    public void releaseUnsupportedPose() {
-      stanceCount=0; stanceCoreHeight=Double.NaN; supportPoint=null;
+      terrainWalkPace=1;
+      stanceCount=0; stanceCoreHeight=Double.NaN; supportPoint=null; groundFootprint=List.of(); groundFootCount=0; groundLoadUnits=0;
       heightError=0; groundFallRate=0; targetVelocity.zero();
       comSupported=false; supportScale=0; tippingOver=false;
       jumpCharging=false; jumpCharge=0; jumpVelocity=0; jumpPush=null;
@@ -345,6 +362,8 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
    public void setLegs(List<LegRuntime> legs) {
       this.legs.clear();
       this.legs.addAll(legs);
+      invalidateGroundSupport();
+      aerowalker.Propulsion.invalidate(this);
       LegRuntime.countLegs(this.legs);
       this.setChanged();
    }
@@ -377,7 +396,7 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
    }
 
    public void setLoad(double load) {
-      var command=aerowalker.ControlState.get(this);if(command!=null){double input=Math.max(Math.abs(command.throttle()),Math.abs(command.steer()));load*=.35+.65*input;}
+      var command=aerowalker.ControlState.get(this);if(command!=null){double input=Math.max(Math.abs(command.strafe()),Math.max(Math.abs(command.throttle()),Math.abs(command.steer())));load*=.35+.65*input;}
 
       if (!(Math.abs(load - this.load) < 0.05)) {
          this.load = load;
@@ -426,6 +445,9 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
          Level var3 = this.level;
          if (var3 instanceof ServerLevel) {
             ServerLevel server = (ServerLevel)var3;
+            aerowalker.engine.walker.WalkerStructure.rebindRoots(this,server,subLevel);
+            if(!aerowalker.engine.walker.WalkerStructure.refresh(this,subLevel))return;
+            BuiltLegAssembler.queueDamageCheck(this,server,subLevel);
             if (this.legs.isEmpty() && !this.remnantChecked) {
                this.remnantChecked = true;
                this.rebuildQueued = true;
@@ -441,7 +463,6 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
                   if (this.seenEdits == -1) {
                      this.seenEdits = BuiltLegAssembler.edits();
                      this.structureSignature = BuiltLegDriver.signature(this, server, subLevel);
-                     this.totalMass = BuiltLegDriver.totalMass(this, server, subLevel);
                   }
 
                   if (this.level.getGameTime() % 10L == 0L) {
@@ -457,6 +478,7 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
                         WalkerDeferred.later(() -> {
                            this.rebuildQueued = false;
                            if (!this.isRemoved() && !subLevel.isRemoved()) {
+                              if (this.seenEdits==BuiltLegAssembler.edits()&&this.structureSignature==BuiltLegDriver.signature(this,server,subLevel))return;
                               if (BuiltLegAssembler.rescan(this, server, subLevel)) {
                                  this.seenEdits = edits;
                                  this.structureSignature = BuiltLegDriver.signature(this, server, subLevel);
@@ -466,15 +488,14 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
                         });
                      }
 
-                     if (!waiting) {
-                        this.totalMass = BuiltLegDriver.totalMass(this, server, subLevel);
-                     }
                   }
 
                   if (!this.jointsReady || this.level.getGameTime() % 40L == 0L) {
                      this.jointsReady = BuiltLegDriver.ensureContactFilters(this, server);
                   }
 
+                   
+                  this.totalMass = BuiltLegDriver.totalMass(this, server, subLevel);
                   BuiltLegDriver.updateActualFeet(this, server);
                   aerowalker.legs.LimbRoleSwitch.update(this, subLevel);
 
@@ -505,11 +526,11 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
                   }
 
                   aerowalker.engine.walker.NativeArmDrive.prepare(this, subLevel);
-                  aerowalker.engine.walker.LegAnchorLinks.prepare(this);
                   WalkerCargo.update(this, subLevel);
                   WalkerCargo.updateGrips(this);
                   own.addAll(this.carried.keySet());
                   TerrainProbe.withIgnored(aerowalker.linkage.Convoys.terrainExclusions(this,(s) -> own.contains(s.getUniqueId())), () -> WalkerBrain.tick(this, subLevel));
+                  aerowalker.engine.walker.LegAnchorLinks.prepare(this);
                }
             }
          }
@@ -526,6 +547,9 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
             for(var leg:legs){leg.built.prevDesired=null;leg.built.prevDesiredRot=null;aerowalker.legs.RigidPoseBlend.reset(leg.built);}
             return;
          }
+         if(!aerowalker.engine.walker.WalkerStructure.refresh(this,subLevel))return;
+         if(BuiltLegDriver.projectedMode(this))
+            projectedPreStepY=toSurface.transform(handle.getLinearVelocity(new Vector3d())).y/WalkerFrame.scaleOf(subLevel.logicalPose());
          WalkerPhysics.substep(this, subLevel, handle, timeStep);
          if (!this.legs.isEmpty() && this.level != null) {
             long tick = this.level.getGameTime();
@@ -536,8 +560,9 @@ var core=this;int water=aerowalker.legs.BallastTank.amount(core);if(water>0){too
             gaitSampleDt = Double.isFinite(timeStep) && timeStep > 0 ? Math.min(timeStep, .05) : .05;
             gaitSampleTime = aerowalker.legs.StridePolicy.sampleTime(tick, gaitSampleTime, gaitSampleDt);
             BuiltLegDriver.solve(this, subLevel, tick);
-            aerowalker.engine.walker.FootTerrainGuard.arrestFall(this,subLevel,handle,timeStep);
+            if(!BuiltLegDriver.projectedMode(this)) aerowalker.engine.walker.FootTerrainGuard.arrestFall(this,subLevel,handle,timeStep);
             WalkerCargo.substep(this, subLevel, BuiltLegDriver.substep(this, subLevel, timeStep), timeStep);
+            if(BuiltLegDriver.projectedMode(this)) aerowalker.engine.walker.FootTerrainGuard.arrestProjectedPenetration(this,subLevel,handle,timeStep);
          }
 
       }

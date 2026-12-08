@@ -59,7 +59,9 @@ public final class LegAnchorLinks {
         var links=LIVE.computeIfAbsent(c,k->new HashMap<>());
         Set<Key> wanted=new HashSet<>();
         for(var l:c.legs) {
+            if(l.built.joints.isEmpty()||!(dev.ryanhcode.sable.Sable.HELPER.getContaining(level,c.getBlockPos()) instanceof ServerSubLevel root)||!root.getUniqueId().equals(l.built.joints.getFirst().parent)||(!l.built.passive&&l.damaged))continue;
             if(l.arm&&NativeArmDrive.active(c,l.built))continue;
+            if(!l.arm && !l.built.passive && BuiltLegDriver.projectedMode(c))continue;
             for(int i=0;i<l.built.joints.size();i++) {
                 var j=l.built.joints.get(i);int mode=mode(c,l,i);
                 if(!jointPresent(level,j))continue;

@@ -179,7 +179,12 @@ public final class WalkerBrain {
          }
 
          be.heightOffset = Math.max(-0.6 * minStand, Math.min(0.15 * minStand, be.heightOffset));
-         boolean jumpKey = (keys & 64) != 0;
+         boolean gyroGround=be.upright()&&!be.climbing&&!be.flying&&!be.swimming&&!be.folded;
+         if(gyroGround)for(var leg:legs)leg.loadUnits=HingeLoad.units(sub,leg);
+         boolean loadStalled=gyroGround&&PlatformSupport.travelBlocked(be,sub);
+          
+         if(loadStalled){be.jumpCharging=false;be.jumpCharge=0;}
+         boolean jumpKey = !loadStalled && (keys & 64) != 0;
          boolean footed = be.airTicks == 0 && be.stanceCount >= Math.max(1, n / 2);
          if (be.airTicks > 0) {
             --be.airTicks;
@@ -229,7 +234,9 @@ public final class WalkerBrain {
 
          int drive = keys;
          String selectedGait = aerowalker.legs.LegSettings.get(be).style();
-         boolean gallop = !be.isCalcifer() && ((drive & 128) != 0 || selectedGait.equals("gallop") && !be.flying && !be.swimming && !be.climbing) && (drive & 3) != 0;
+         boolean gallop = !loadStalled && !be.isCalcifer() && ((drive & 128) != 0 || selectedGait.equals("gallop") && !be.flying && !be.swimming && !be.climbing) && (drive & 3) != 0;
+         var gyroBudget=gyroGround?aerowalker.legs.GyroAuthority.budget(sub,be.totalMass):null;
+         double gyroWalk=gyroBudget!=null?gyroBudget.walk():1;
          double gearMul = GEAR_SPEED[be.gear] * (gallop ? 1.7 : (double)1.0F);
          double wantThrottle = (double)(((drive & 1) != 0 ? 1 : 0) - ((drive & 2) != 0 ? 1 : 0));
          var command = aerowalker.ControlState.get(be);
@@ -241,11 +248,12 @@ public final class WalkerBrain {
             if(be.throttle*wantThrottle<0)wantThrottle=0;
             wantThrottle*=clamp((Math.toRadians(65)-tilt)/Math.toRadians(35),0,1);
          }
+         if(loadStalled)wantThrottle=0;
          double throttleRate=tilt>Math.toRadians(30)?.045:.065;
          be.throttle += clamp(wantThrottle-be.throttle,-throttleRate,throttleRate);
          double side = (double)(((drive & 4) != 0 ? 1 : 0) - ((drive & 8) != 0 ? 1 : 0));
          boolean crab = (drive & 262144) != 0;
-         boolean keySteer = side != (double)0.0F && !crab;
+         boolean keySteer = analog ? Math.abs(command.steer())>1e-6 : side != (double)0.0F && !crab;
          double mouseRate = leanAllowed && !keySteer ? be.mouseTurn / 0.05 : (double)0.0F;
          be.mouseTurn = (double)0.0F;
          be.mouseTurnRate += (mouseRate - be.mouseTurnRate) * 0.6;
@@ -257,8 +265,10 @@ public final class WalkerBrain {
 
          boolean mouseSteering = be.mouseTurnTicks > 0 && !keySteer;
          double steer = keySteer ? side : 0.0;
-         if (analog && !crab) steer = command.steer();
-         be.strafe += Math.max(-0.08, Math.min(0.08, (crab ? -side : (double)0.0F) - be.strafe));
+         if (analog) steer = command.steer();
+         double wantStrafe=analog?command.strafe():(crab?-side:0);
+         if(loadStalled)wantStrafe=0;
+         be.strafe += Math.max(-0.08, Math.min(0.08, wantStrafe - be.strafe));
          if (gallop) {
             be.gallopPhase += 0.6981317007977318;
          }
@@ -294,12 +304,23 @@ public final class WalkerBrain {
          double walking = (double)1.0F / ((double)1.0F + 0.15 * Math.abs(be.throttle) * gearMul);
          double turnGait = Math.max(0.65, Math.min((double)1.0F, (2.6 - be.gaitLag) / 1.2));
          be.turnLimit += (turnGait * turnScale - be.turnLimit) * 0.1;
-         double maxTurn = 0.8 * (0.6 + 0.4 * Math.min(gearMul, (double)2.0F)) * be.turnLimit * walking * aerowalker.legs.GyroAuthority.turnScale(sub);
+         double maxTurn = 0.8 * (0.6 + 0.4 * Math.min(gearMul, (double)2.0F)) * be.turnLimit * walking * (gyroBudget!=null?gyroBudget.turn():aerowalker.legs.GyroAuthority.turnScale(sub));
+         double weightRatio=1;
+         if(BuiltLegDriver.projectedMode(be)){
+            double reference=Math.max(32,64.0*legs.size());
+            if(Double.isFinite(be.totalMass))weightRatio=Math.max(1,be.totalMass/reference);
+            if(gyroBudget==null)maxTurn*=Math.max(.45,Math.pow(weightRatio,-.25));
+         }
          double wantTurn = mouseSteering ? clamp(be.mouseTurnRate, (double)-1.5F * maxTurn, (double)1.5F * maxTurn) : steer * maxTurn;
-         double accel = mouseSteering ? (double)10.0F : (double)1.5F;
+         double accel = (mouseSteering ? (double)10.0F : (double)1.5F) * (gyroBudget!=null?gyroBudget.turn():1);
          be.turnRate += clamp(wantTurn - be.turnRate, -accel * 0.05, accel * 0.05);
          be.yawRate = be.turnRate;
-         be.desiredYaw += be.yawRate * 0.05;
+          
+          
+         if(loadStalled || gyroGround && !mouseSteering && Math.abs(steer)<1e-4 && !aerowalker.linkage.ConvoyFuelBalance.linked(be)) {
+            be.turnRate=be.yawRate=0;
+            be.desiredYaw=yaw;
+         } else be.desiredYaw += be.yawRate * 0.05;
          double yawErr = wrap(be.desiredYaw - yaw);
          if (Math.abs(yawErr) > 0.3) {
             be.desiredYaw = yaw + Math.copySign(0.3, yawErr);
@@ -312,13 +333,20 @@ public final class WalkerBrain {
          Vec3 right = new Vec3(-fwd.z, (double)0.0F, fwd.x);
          Vec3 drive2d = fwd.scale(be.throttle).add(right.scale(be.strafe * 0.7));
          Vec3 commandVel = aerowalker.linkage.Convoys.hitchVelocity(be, sub, pose, (drive2d.lengthSqr() > 1.0 ? drive2d.normalize() : drive2d).scale(minSpeed * gearMul));
-         if(route!=null&&route.speed()==0)commandVel=Vec3.ZERO;
+         if(gyroBudget!=null)commandVel=commandVel.scale(gyroWalk);
+         double weightPace=1;
+         if(gyroGround){
+            double installed=legs.stream().mapToDouble(l->l.loadUnits).sum();
+            weightPace=aerowalker.legs.WalkerBalance.weightPace(weightRatio,be.totalMass/Math.max(1,installed*aerowalker.engine.core.PlatformLoad.RATED_MASS_PER_LEG));
+            commandVel=commandVel.scale(weightPace);
+         }
+         if(loadStalled||route!=null&&route.speed()==0)commandVel=Vec3.ZERO;
          if(!be.flying&&!be.swimming){
             double reach=legs.stream().mapToDouble(l->l.built.chain.motionReach()).min().orElse(6);
             double cap=aerowalker.legs.TravelDynamics.walkCap(reach,aerowalker.engine.WalkersConfig.walkSpeed(),aerowalker.engine.WalkersConfig.largeWalkSpeed());
             commandVel=commandVel.scale(aerowalker.legs.TravelDynamics.velocityScale(commandVel.x,commandVel.z,cap));
          }
-         boolean idle = (Math.abs(be.throttle) < 0.05 && Math.abs(be.strafe) < 0.05 || route!=null&&route.speed()==0) && steer == 0 && !mouseSteering && commandVel.horizontalDistance() < .05;
+         boolean idle = loadStalled || (Math.abs(be.throttle) < 0.05 && Math.abs(be.strafe) < 0.05 || route!=null&&route.speed()==0) && steer == 0 && !mouseSteering && commandVel.horizontalDistance() < .05;
          be.idleTicks = idle ? be.idleTicks + 1 : 0;
          if (!idle) {
             for(LegRuntime leg : legs) {
@@ -398,10 +426,31 @@ public final class WalkerBrain {
                boolean groundWalking = be.upright() && !be.climbing;
                if(FootContactDrive.standaloneGround(be))for(var leg:legs)GroundLimbSafety.configure(be,leg);
                boolean originalGround=FootContactDrive.standaloneGround(be);
+                
+               if(originalGround && commandVel.horizontalDistance()>.05 && !be.jumpCharging && be.airTicks==0){
+                  double run=commandVel.horizontalDistance();
+                  double rise=Math.max(0,-(be.terrainNormal.x*commandVel.x+be.terrainNormal.z*commandVel.z)/Math.max(.4,be.terrainNormal.y));
+                  double pace=ProjectedBodyMotion.terrainPace(rise,run,minStand);
+                  for(var leg:legs)if(leg.state==LegRuntime.State.SWING&&leg.swingFrom!=null&&leg.swingTo!=null){
+                     Vec3 delta=leg.swingTo.subtract(leg.swingFrom);
+                     pace=Math.min(pace,ProjectedBodyMotion.terrainPace(delta.y,delta.horizontalDistance(),minStand));
+                  }
+                  be.terrainWalkPace=ProjectedBodyMotion.follow(be.terrainWalkPace,pace,pace<be.terrainWalkPace?.32:.12,.13);
+                  commandVel=commandVel.scale(be.terrainWalkPace);
+               }else be.terrainWalkPace=1;
 
                for(LegRuntime leg : legs) {
                   if (leg.state == LegRuntime.State.SWING && time >= leg.swingStart + (long)leg.swingTicks) {
                      LegGait gait = leg.gait();
+                     if(originalGround){
+                        Vec3 target=leg.swingTo;
+                        var hit=aerowalker.legs.GroundProbe.plannedContact(be,sub,leg,target,.45,.55);
+                        leg.anchor=hit!=null && TerrainProbe.standable(hit) && acceptableGround(be,leg,hit,target.y) ? hit.point():target;
+                        leg.grounded=hit!=null && TerrainProbe.standable(hit) && acceptableGround(be,leg,hit,target.y);
+                        if(leg.grounded){leg.friction=hit.friction();footfall(be,level,hit,1.0F,leg);leg.failedFoothold=null;}
+                        leg.state=LegRuntime.State.STANCE;leg.landedAt=time;leg.groundSeek=false;changed=true;
+                        continue;
+                     }
                      Vec3 landAt = leg.actualFoot != null ? new Vec3(leg.actualFoot.x, leg.swingTo.y, leg.actualFoot.z) : leg.swingTo;
                      boolean normalGround = be.upright() && !be.climbing;
                      TerrainProbe.Ground g = normalGround && leg.actualFoot != null
@@ -557,7 +606,7 @@ public final class WalkerBrain {
                         TerrainProbe.Ground ground = groundWalking ? aerowalker.legs.GroundProbe.plannedContact(be,sub,leg,leg.anchor,.5,.45) : TerrainProbe.down(level,leg.anchor.add(0,.5,0),1,sub);
                         TerrainProbe.Ground physical=groundWalking&&leg.actualFoot!=null
                            ? aerowalker.legs.GroundProbe.contact(be,sub,leg,leg.actualFoot,.35,.30) : ground;
-                        boolean inContact=!groundWalking || physical!=null && leg.actualFoot!=null
+                        boolean inContact=originalGround || !groundWalking || physical!=null && leg.actualFoot!=null
                            && Math.abs(leg.actualFoot.y-physical.point().y)<.23
                            && Math.hypot(leg.actualFoot.x-leg.anchor.x,leg.actualFoot.z-leg.anchor.z)<.65;
                         if (ground != null && TerrainProbe.standable(ground) && Math.abs(ground.point().y-leg.anchor.y) < .38 && inContact) {
@@ -590,9 +639,24 @@ public final class WalkerBrain {
                            }
                         }
                         if (leg.jumpReleased) { leg.groundSeek=false; leg.reachForGround=false; leg.hangLift=0; continue; }
-                        if(originalGround && downFeet==0 && vy<-.20){
-
-                           leg.groundSeek=false;leg.reachForGround=false;leg.hangLift=0;
+                        if(originalGround){
+                            
+                            
+                           leg.reachForGround=false;
+                           Vec3 rest=pose.transformPosition(leg.hangFootLocal(core));
+                           double depth=Math.max(.5,hipW.y-rest.y)+Math.max(.3,fallSpeed*.1);
+                           var hit=aerowalker.legs.GroundProbe.plannedContact(be,sub,leg,rest,Math.max(.5,hipW.y-rest.y),depth);
+                           double lift=hit==null?0:Math.max(0,hit.point().y+.05-rest.y);
+                           leg.hangLift+=(lift-leg.hangLift)*(lift>leg.hangLift?.5:.25);
+                           if(leg.footingCooldown>0)--leg.footingCooldown;
+                           boolean usable=hit!=null && TerrainProbe.standable(hit) && acceptableGround(be,leg,hit,rest.y)
+                               && hipW.distanceTo(hit.point())<=leg.comfortReach(core)+Math.min(.5,fallSpeed*.05);
+                           if(usable && be.airTicks<=0 && vy<=1 && (leg.footingCooldown==0 || fallSpeed>2)
+                                 && hit.point().y>=rest.y+leg.hangLift-.15-fallSpeed*.05){
+                              leg.anchor=hit.point();leg.friction=hit.friction();leg.grounded=true;
+                              leg.groundSeek=false;leg.landedAt=time;leg.hangLift=0;leg.takeoff=null;changed=true;
+                              footfall(be,level,hit,1.0F+(float)Math.min(1,fallSpeed/8),leg);
+                           } else {leg.anchor=usable?hit.point():rest;leg.groundSeek=usable && vy<=1;}
                            continue;
                         }
                         leg.reachForGround = !be.upright() || be.climbing || groundWalking;
@@ -688,7 +752,7 @@ public final class WalkerBrain {
                      Vec3 lead = travel.lengthSqr() > 1.0E-9 ? travel.normalize().scale(half) : Vec3.ZERO;
                      Vec3 target = neutral.add(lead.x + capture.x, (double)0.0F, lead.z + capture.z);
                      double dist = Math.hypot(leg.anchor.x - target.x, leg.anchor.z - target.z);
-                     double trigger = Math.max(.20, Math.min(gait.stride() * .70, Math.max(leg.maxHalfStride()*.85,1.5*half)));
+                     double trigger = originalGround ? Math.max(gait.stride()*.7,1.5*half) : Math.max(.20, Math.min(gait.stride() * .70, Math.max(leg.maxHalfStride()*.85,1.5*half)));
                      double need = dist / Math.max(0.2, trigger) * ((double)1.0F + 1.2 * urgency);
                      if (leg.jumpReleased || StridePolicy.retainPlanted(groundWalking,idle,leg.grounded,be.parked) ) {
                         leg.blockedTicks = 0;
@@ -731,7 +795,7 @@ public final class WalkerBrain {
                         need = Math.max(need, 2.5);
                      }
 
-                     if (be.upright() && !be.climbing && leg.grounded && !idle && travel.horizontalDistance() > .05) {
+                     if (!originalGround && be.upright() && !be.climbing && leg.grounded && !idle && travel.horizontalDistance() > .05) {
                         Vec3 offset = hip.subtract(leg.anchor);
                         double budget = StridePolicy.travelBudget(offset.x, offset.y, offset.z, travel.x, travel.z, leg.built.chain.motionReach() * .97);
                         if (budget < Math.max(.3, travel.horizontalDistance() * .48)) need = Math.max(need, 2.6);
@@ -796,6 +860,7 @@ public final class WalkerBrain {
                }
 
                maxSwing = aerowalker.legs.GaitPattern.maxSwing(selectedGait, n, maxSwing);
+               if(gyroGround&&PlatformSupport.overloaded(be))maxSwing=Math.max(1,Math.min(maxSwing,Math.max(1,n/3)));
                int swinging = 0;
 
                for(LegRuntime leg : legs) {
@@ -806,7 +871,7 @@ public final class WalkerBrain {
 
                Vec3 straight = commandVel.horizontalDistance() > 0.05 && Math.abs(be.yawRate) < 0.15 ? (new Vec3(commandVel.x, (double)0.0F, commandVel.z)).normalize() : null;
                TRAVEL.set(straight);
-               boolean unsupportedFall=groundWalking && vy<(originalGround?-.20:-1.25) && legs.stream().noneMatch(l->l.grounded)
+               boolean unsupportedFall=!originalGround && groundWalking && vy<(originalGround?-.20:-1.25) && legs.stream().noneMatch(l->l.grounded)
                   && legs.stream().noneMatch(l->{
                      if(l.actualFoot==null)return false;
                      var contact=aerowalker.legs.GroundProbe.contact(be,sub,l,l.actualFoot,.20,.45);
@@ -823,6 +888,9 @@ public final class WalkerBrain {
                   }
 
                   LegRuntime leg = cand.leg;
+                   
+                   
+                  if(loadStalled&&leg.grounded)continue;
                   if (!neighbourSwinging(legs, leg, bound, selectedGait)) {
                      if (groundWalking && leg.grounded && n>1 && legs.stream().noneMatch(o->o!=leg&&o.grounded&&o.state==LegRuntime.State.STANCE)) {
                         if(swinging==0 && !idle && commandVel.horizontalDistance()>.12 && legs.stream().anyMatch(o->o!=leg&&o.blockedTicks>=3)) {
@@ -841,7 +909,7 @@ public final class WalkerBrain {
                         }
                         continue;
                      }
-                     if (groundWalking && leg.grounded && time-leg.landedAt<(bracing?4:2)) continue;
+                     if (!originalGround && groundWalking && leg.grounded && time-leg.landedAt<(bracing?4:2)) continue;
                      if (n >= 2 && urgency <= (double)0.5F && leg.grounded && heldByHand(legs, leg)) {
                         boolean other = false;
 
@@ -872,6 +940,8 @@ public final class WalkerBrain {
 
                      LegGait gait = leg.gait();
                      double footSpeed = Math.max((double)3.0F, gait.speed() * (double)2.5F) * Math.pow(gearMul, 0.85) * (gallop ? 1.3 : (double)1.0F) * ((double)1.0F + (double)1.5F * urgency) * ((double)1.0F + clamp(Math.abs(be.yawRate) * leg.hipLocal(core).subtract(Vec3.atCenterOf(core)).horizontalDistance() / (double)2.5F, (double)0.0F, (double)2.0F));
+                     if(gyroBudget!=null)footSpeed*=Math.max(.55,gyroWalk)*weightPace;
+                     if(originalGround&&!idle&&urgency<.75)footSpeed*=be.terrainWalkPace;
                      Vec3 from = groundWalking && leg.grounded ? leg.anchor : be.upright() && !be.climbing && leg.actualFoot != null ? leg.actualFoot : leg.grounded ? leg.anchor : leg.footWorld((double)time);
                      double bodySpeed = Math.max(Math.hypot(velocity.x, velocity.z), commandVel.length() * gaitScale);
                      double stride = from.distanceTo(cand.target);
@@ -884,8 +954,11 @@ public final class WalkerBrain {
                      Vec3 neutral = pose.transformPosition(leg.neutralLocal(core));
 
                      if(hold==null){
-                        Vec3 shorter=neutral.lerp(aim,.50);
-                        hold=findFoothold(be,level,sub,pose,core,legs,leg,cand.hip,shorter,bodyShift.scale(.50),groundWalking,groundWalking&&!idle);
+                        for(double fraction:originalGround?new double[]{.75,.5,.25,0}:new double[]{.5}){
+                           Vec3 shorter=neutral.lerp(aim,fraction);
+                           hold=findFoothold(be,level,sub,pose,core,legs,leg,cand.hip,shorter,bodyShift.scale(fraction),groundWalking,groundWalking&&!idle);
+                           if(hold!=null)break;
+                        }
                      }
 
                      if (hold==null && groundWalking && !idle && leg.grounded && leg.blockedTicks>=2 && swinging==0) {
@@ -904,6 +977,7 @@ public final class WalkerBrain {
                      if (hold != null && groundWalking && !be.parked) {
                         double dx = hold.point().x-from.x, dy = hold.point().y-from.y, dz = hold.point().z-from.z;
                         double minimum = StridePolicy.minimumTravel(gait.stride(),leg.maxHalfStride());
+                        if(originalGround)minimum=Math.min(minimum,Math.max(.08,leg.maxHalfStride()*.25));
                         if (leg.grounded && !StridePolicy.walkingProgress(dx,dy,dz,minimum,straight == null ? 0 : straight.x,straight == null ? 0 : straight.z)) hold = null;
                         if (hold != null && leg.failedFoothold != null && !StridePolicy.retryTarget(time,leg.retryFootholdAt,
                               Math.hypot(hold.point().x-leg.failedFoothold.x,hold.point().z-leg.failedFoothold.z),hold.point().y-leg.failedFoothold.y)) hold = null;
@@ -917,6 +991,16 @@ public final class WalkerBrain {
 
                         leg.swingFrom = from;
                         leg.swingTo = hold.point();
+                        if(originalGround&&!idle){
+                           double rise=hold.point().y-from.y;
+                           double stepPace=ProjectedBodyMotion.terrainPace(rise,hold.point().subtract(from).horizontalDistance(),gait.standHeight());
+                           if(stepPace<be.terrainWalkPace)footSpeed*=stepPace/Math.max(.52,be.terrainWalkPace);
+                           if(stepPace<.98){
+                              paced=Math.max(paced,.22+(1-stepPace)*.45);
+                               
+                              be.terrainWalkPace=Math.min(be.terrainWalkPace,stepPace+.12);
+                           }
+                        }
                         double swingSecs = Math.max(dist / footSpeed, paced);
                         leg.swingTicks = be.upright() && !be.climbing ? StridePolicy.duration(dist, footSpeed, paced, LegRuntime.sizeScale(leg.built.chain.reach())) : (int)Math.max(urgency > 0.5 ? 2L : 3L, Math.min(Math.round(14 * LegRuntime.sizeScale(leg.built.chain.reach())), Math.round(swingSecs * 20)));
                         double lift = Math.min(0.1 * dist, 0.3 * gait.standHeight());
@@ -971,6 +1055,10 @@ public final class WalkerBrain {
                int stance = 0;
                List<double[]> feet = new ArrayList<>();
                List<Vec3> planted = new ArrayList<>();
+               List<double[]> footprint=new ArrayList<>();
+               int supportingFeet=0;double supportingUnits=0;
+               boolean platformGround=groundWalking&&!be.flying&&!be.swimming&&!be.folded;
+               var ownFootprint=platformGround?aerowalker.legs.GroundProbe.ownIds(be,sub):null;
                int blocked = 0;
 
                for(LegRuntime leg : legs) {
@@ -987,13 +1075,25 @@ public final class WalkerBrain {
                      stand += leg.gait().standHeight();
                      mu += leg.friction;
                      feet.add(new double[]{leg.anchor.x, leg.anchor.z});
+                     if(platformGround){
+                        var sole=PlatformSupport.footprint(be,sub,leg,ownFootprint);
+                        if(!sole.isEmpty()){footprint.addAll(sole);supportingFeet++;supportingUnits+=leg.loadUnits;}
+                        else if(originalGround){
+                            
+                            
+                           supportingFeet++;supportingUnits+=leg.loadUnits;
+                           footprint.add(new double[]{leg.anchor.x,leg.anchor.z});
+                        }
+                     }
                   }
                }
 
                be.stanceCount = stance;
+               be.groundFootprint=List.copyOf(footprint);
+               be.groundFootCount=supportingFeet;be.groundLoadUnits=supportingUnits;
                be.unsupportedTicks = stance > 0 ? 0 : be.unsupportedTicks + 1;
                updateParkDrop(be, level, sub, pose, core, minStand, time);
-               updateBodyMotion(be, legs, velocity, fwd, minStand, stance > 0 && be.airTicks == 0 && !be.parked);
+               updateBodyMotion(be, legs, velocity, fwd, minStand, stance > 0 && be.airTicks == 0 && !be.parked, idle, commandVel, weightRatio);
                if (stance == 0) be.stanceCoreHeight=Double.NaN;
                if (stance > 0) {
                   double groundY = anchorY / (double)stance;
@@ -1005,7 +1105,7 @@ public final class WalkerBrain {
                         : Math.max(groundY - .35 * minStand, (1-lead)*groundY+lead*ahead);
                   }
 
-                  double bounce = gallop ? 0.06 * minStand * Math.sin(be.gallopPhase) : (double)0.0F;
+                  double bounce = gallop ? (originalGround?.018:.06) * minStand * Math.sin(be.gallopPhase) : (double)0.0F;
                   be.heightError = groundY + stand / (double)stance + be.heightOffset - be.parkDrop - be.crouch + bounce + be.motionBob - (originalGround?be.motionLanding:0) - hipY / (double)stance;
                   double reachCap = Double.MAX_VALUE;
                   double compressionFloor = Double.NEGATIVE_INFINITY;
@@ -1014,15 +1114,15 @@ public final class WalkerBrain {
                      if (leg.state == LegRuntime.State.STANCE && leg.grounded) {
                         Vec3 hipW = pose.transformPosition(leg.hipLocal(core));
                         double horizontal = Math.hypot(hipW.x - leg.anchor.x, hipW.z - leg.anchor.z);
-                        double r = leg.built.chain.motionReach();
-                        double reserve = groundWalking && !be.parked && !be.jumpCharging
+                        double r = originalGround ? (biped?.99:.95)*leg.built.chain.reach() : leg.built.chain.motionReach();
+                        double reserve = !originalGround && groundWalking && !be.parked && !be.jumpCharging
                            ? Math.min(.30*r, Math.max(.12, .55*leg.gait().stride())) : 0;
                         if (be.upright() && !be.climbing && !be.parked) {
                            double desired = groundWalking ? StridePolicy.walkingHeight(r,horizontal,leg.gait().standHeight()+be.heightOffset,leg.gait().stride()) : leg.gait().standHeight()+be.heightOffset;
                            double floor = leg.anchor.y + desired - be.crouch - StridePolicy.compressionAllowance(leg.gait().standHeight()) - Math.max(0,-be.motionBob) - (originalGround?be.motionLanding:0) - hipW.y;
                            compressionFloor = Math.max(compressionFloor,floor);
                         }
-                        double highest = leg.anchor.y + (groundWalking
+                        double highest = leg.anchor.y + (groundWalking && !originalGround
                            ? StridePolicy.extensionHeight(r,horizontal,reserve)
                            : Math.sqrt(Math.max(0,r*r-horizontal*horizontal)));
 
@@ -1066,7 +1166,7 @@ public final class WalkerBrain {
                         be.heightError = Math.min(be.heightError,-descent);
                      }
                   }
-                  be.heightError = groundWalking && !be.parked && !be.jumpCharging
+                  be.heightError = originalGround ? Math.min(be.heightError,reachCap) : groundWalking && !be.parked && !be.jumpCharging
                      ? StridePolicy.reachableHeight(be.heightError,reachCap,compressionFloor)
                      : StridePolicy.supportedHeight(be.heightError, reachCap, compressionFloor);
                   Vec3 way = commandVel.lengthSqr() > 1.0E-4 ? commandVel.normalize().scale((double)1.5F + (double)0.5F * commandVel.length()) : Vec3.ZERO;
@@ -1094,7 +1194,7 @@ public final class WalkerBrain {
                }
 
                double margin = SupportPolygon.margin(feet, com.x, com.z);
-               be.comSupported = n < 3 || margin > -0.05;
+               be.comSupported = platformGround ? SupportPolygon.margin(footprint,com.x,com.z)>=-0.025 : n < 3 || margin > -0.05;
                int hanging = 0;
 
                for(LegRuntime leg : legs) {
@@ -1122,7 +1222,7 @@ public final class WalkerBrain {
                if (be.upright() && !be.climbing && aerowalker.legs.LegSettings.suspension(be).contactDrive()) sag = sag.scale(.25);
                updateTerrainNormal(be, planted, sag, fwd);
                double speedScale = gaitScale;
-               if(groundWalking&&!idle&&stance>0){
+               if(!originalGround&&groundWalking&&!idle&&stance>0){
                   double phaseWeight=0;int movingLegs=0;
                   for(LegRuntime leg:legs)if(leg.state==LegRuntime.State.SWING){
                      double phase=clamp((time-leg.swingStart)/(double)Math.max(1,leg.swingTicks),0,1);
@@ -1138,7 +1238,7 @@ public final class WalkerBrain {
                   speedScale *= (double)0.5F;
                }
 
-               if (groundWalking && !be.parked && commandVel.horizontalDistance() > .05) {
+               if (!originalGround && groundWalking && !be.parked && commandVel.horizontalDistance() > .05) {
                   double requested = commandVel.horizontalDistance();
                   double limitScale = 1;
                   for (LegRuntime leg : legs) {
@@ -1152,8 +1252,6 @@ public final class WalkerBrain {
                   speedScale = StridePolicy.resumeSpeed(prior,speedScale,limitScale);
                }
                if(FootContactDrive.standaloneGround(be)&&commandVel.horizontalDistance()>.05){
-                  double capable=legs.stream().filter(l->!l.arm&&!l.damaged&&!l.heldElsewhere()).mapToDouble(l->GroundLimbSafety.speedCap(l,gearMul)).min().orElse(0);
-                  speedScale=Math.min(speedScale,capable/commandVel.horizontalDistance());
                   if(WalkersConfig.ignoreNaturalLeaves()&&legs.stream().anyMatch(l->l.blockedTicks>=3)&&legs.stream().noneMatch(l->l.state==LegRuntime.State.SWING))speedScale=0;
                }
                be.targetVelocity.set(commandVel.x * speedScale, (double)0.0F, commandVel.z * speedScale);
@@ -1291,7 +1389,7 @@ public final class WalkerBrain {
       var hc=m.getCenterOfMass(); Vec3 base=hull.logicalPose().transformPosition(new Vec3(hc.x(),hc.y(),hc.z()));
       var container=dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(hull.getLevel());if(container==null)return Vec3.ZERO;
       double total=m.getMass();Vec3 sum=Vec3.ZERO;var seen=new java.util.HashSet<java.util.UUID>();seen.add(hull.getUniqueId());
-      for(var leg:be.legs)for(var id:leg.built.segments)if(seen.add(id)&&container.getSubLevel(id) instanceof ServerSubLevel part&&!part.isRemoved()){
+      for(var leg:be.legs)if(!leg.damaged)for(var id:leg.built.segments)if(seen.add(id)&&container.getSubLevel(id) instanceof ServerSubLevel part&&!part.isRemoved()){
          var pm=part.getMassTracker();if(pm==null||pm.isInvalid()||pm.getCenterOfMass()==null||!Double.isFinite(pm.getMass())||pm.getMass()<=0)continue;
          var pc=pm.getCenterOfMass();sum=sum.add(part.logicalPose().transformPosition(new Vec3(pc.x(),pc.y(),pc.z())).subtract(base).scale(pm.getMass()));total+=pm.getMass();
       }
@@ -1393,8 +1491,8 @@ public final class WalkerBrain {
          }
       } else {
          for(double r : (fullStep ? new double[]{0.35, 0.7, 1.05, Math.max(1.4,Math.min(3,leg.maxHalfStride()))} : new double[]{0.35,0.7,1.05})) {
-            for(int i = 0; i < 4; ++i) {
-               double a = (double)i * Math.PI / 2.0 + r;
+            for(int i = 0; i < 8; ++i) {
+               double a = (double)i * Math.PI / 4.0 + r;
                offsets.add(new double[]{Math.cos(a) * r, Math.sin(a) * r});
             }
          }
@@ -1453,7 +1551,7 @@ public final class WalkerBrain {
                   if(!standalone&&groundWalking && fullStep && leg.grounded && leg.anchor.y-g.point().y>Math.max(1, .28*gait.standHeight())) continue;
                   if(standalone && leg.actualFoot!=null && clearance(be,level,sub,leg.grounded?leg.anchor:leg.actualFoot,g.point(),gait)>stepLimit) continue;
                   if (fullStep && leg.grounded && !StridePolicy.walkingProgress(g.point().x-leg.anchor.x, g.point().y-leg.anchor.y, g.point().z-leg.anchor.z,
-                        StridePolicy.minimumTravel(gait.stride(),leg.maxHalfStride()),travel == null ? 0 : travel.x,travel == null ? 0 : travel.z)) continue;
+                        standalone?Math.min(StridePolicy.minimumTravel(gait.stride(),leg.maxHalfStride()),Math.max(.08,leg.maxHalfStride()*.25)):StridePolicy.minimumTravel(gait.stride(),leg.maxHalfStride()),travel == null ? 0 : travel.x,travel == null ? 0 : travel.z)) continue;
                   if (groundWalking && leg.failedFoothold != null && !StridePolicy.retryTarget(level.getGameTime(),leg.retryFootholdAt,
                         Math.hypot(g.point().x-leg.failedFoothold.x,g.point().z-leg.failedFoothold.z),g.point().y-leg.failedFoothold.y)) continue;
                   Vec3 atLanding = g.point().subtract(bodyShift);
@@ -1488,7 +1586,10 @@ public final class WalkerBrain {
                      Vec3 shift=candidateShift.add(0,-landingLower,0);
                      List<Vec3> joints = LegCollision.joints(leg, pose, core, g.point().subtract(shift));
                      joints.replaceAll(point->point.add(shift));
-                     if (LegCollision.hitsBlocks(level,joints,FootContactDrive.standaloneGround(be))) continue;
+                     if (LegCollision.hitsBlocks(level,joints,FootContactDrive.standaloneGround(be))) {
+                        if(!standalone)continue;
+                        penalty+=2.5;
+                     }
 
                      double score = -Math.hypot(o[0], o[1]) - 0.6 * Math.abs(g.point().y - neutralY) - (double)1.5F * ((double)1.0F - g.normal().y) - penalty;
                      if (score > bestScore) {
@@ -1538,7 +1639,7 @@ public final class WalkerBrain {
          if (o != leg) {
             Vec3 other = o.state == LegRuntime.State.SWING ? o.swingTo : o.grounded ? o.anchor : o.actualFoot;
             if(other==null)continue;
-            if (Math.hypot(other.x - p.x, other.z - p.z) < 0.6) {
+            if (Math.hypot(other.x - p.x, other.z - p.z) < Math.min(.6,.24*Math.min(leg.built.chain.reach(),o.built.chain.reach()))) {
                return true;
             }
          }
@@ -1585,7 +1686,7 @@ public final class WalkerBrain {
 
       Vector3d up = pose.orientation().transform(new Vector3d((double)0.0F, (double)1.0F, (double)0.0F));
       double cos = up.dot(be.terrainNormal) / Math.max(1.0E-9, be.terrainNormal.length());
-      double tilt = Math.acos(clamp(cos, (double)-1.0F, (double)1.0F)) - Math.hypot(be.leanRoll + be.motionRoll, be.leanPitch);
+      double tilt = Math.acos(clamp(cos, (double)-1.0F, (double)1.0F)) - Math.hypot(be.leanRoll + be.motionRoll, be.leanPitch + (FootContactDrive.standaloneGround(be)?be.motionPitch:0));
       if (fallSpeed > (double)4.0F && be.stanceCount == 0) {
          be.recoverTicks = 20;
       } else if (be.recoverTicks > 0) {
@@ -1643,8 +1744,9 @@ public final class WalkerBrain {
       double speed=Math.max(.65,FootContactDrive.standaloneGround(be)?Math.min(2.5,Math.hypot(velocity.x,velocity.z)):Math.hypot(velocity.x,velocity.z))*be.frameScale;
       be.jumpPush=heading.scale(speed);
       be.airTicks=Math.max(3,(int)Math.ceil(20*be.jumpVelocity/Math.max(.001,gravity)));
-      be.stanceCount=0;be.stanceCoreHeight=Double.NaN;be.supportPoint=null;
+      be.stanceCount=0;be.stanceCoreHeight=Double.NaN;be.supportPoint=null;be.groundFootprint=List.of();be.groundFootCount=0;be.groundLoadUnits=0;
       be.motionPitch=be.motionRoll=0;
+      be.terrainWalkPace=1;
       for(LegRuntime leg:be.walking()){
          leg.grounded=false;leg.state=LegRuntime.State.STANCE;leg.groundSeek=false;leg.jumpReleased=true;leg.takeoff=null;leg.reachForGround=false;
          leg.takeoffTime=level.getGameTime();leg.flightTicks=2*be.airTicks;
@@ -1667,7 +1769,7 @@ public final class WalkerBrain {
       be.jumpCharge = (double)0.0F;
       be.airTicks = Math.max(5,(int)Math.ceil(20*be.jumpVelocity/Math.max(.001,g)));
       be.stanceCoreHeight=Double.NaN;
-      be.supportPoint=null;
+      be.supportPoint=null;be.groundFootprint=List.of();be.groundFootCount=0;be.groundLoadUnits=0;
       be.heightError=0;
       be.stanceCount = 0;
       be.crouch = (double)0.0F;
@@ -1689,7 +1791,7 @@ public final class WalkerBrain {
 
    }
 
-   private static void updateBodyMotion(WalkerCoreBlockEntity be, List<LegRuntime> legs, Vector3d velocity, Vec3 fwd, double minStand, boolean footed) {
+   private static void updateBodyMotion(WalkerCoreBlockEntity be, List<LegRuntime> legs, Vector3d velocity, Vec3 fwd, double minStand, boolean footed, boolean idle, Vec3 commandVel,double weightRatio) {
       double forward = velocity.x * fwd.x + velocity.z * fwd.z;
       int swingLeft = 0;
       int swingRight = 0;
@@ -1722,17 +1824,71 @@ public final class WalkerBrain {
             weight+=wave;rock+=wave*leg.side;fore+=Math.sin(2*Math.PI*phase);
          }
          double transfer=suspension.transfer()/100.0;
-         double gain=FootContactDrive.standaloneGround(be)?2:1;
-         if(FootContactDrive.standaloneGround(be)) moving*=1-clamp((be.urgency-.35)/.45,0,1);
-         double rollLimit=.13;
-         for(LegRuntime leg:legs) if(leg.grounded&&leg.state==LegRuntime.State.STANCE&&leg.gait().planar()) rollLimit=Math.min(rollLimit,.018/Math.max(1,leg.gait().standHeight()));
-         roll=clamp(gain*.12*transfer*rock/Math.max(1,n/2)*moving-be.yawRate*forward*.008,-rollLimit,rollLimit);
-         bob=-Math.min(.48,gain*.045*minStand)*weight/Math.max(1,n/2)*moving-(FootContactDrive.standaloneGround(be)?0:be.motionLanding);
-         pitch=clamp(gain*.048*fore/Math.max(1,n/2)*moving*Math.signum(forward),-.055,.055);
+         boolean projected=FootContactDrive.standaloneGround(be);
+         double rollLimit=.13,pitchLimit=.055;
+         var facing=aerowalker.legs.LegSettings.forward(be).getNormal();
+         if(projected){
+             
+             
+            Vec3 all=Vec3.ZERO, loaded=Vec3.ZERO;double load=0;int count=0;
+            double unloaded=0;
+            long tick=be.getLevel().getGameTime();
+            for(var leg:legs){
+               if(leg.heldElsewhere())continue;
+               Vec3 point;double contact;
+               if(leg.state==LegRuntime.State.SWING&&leg.swingFrom!=null&&leg.swingTo!=null){
+                  double phase=clamp((tick-leg.swingStart)/(double)Math.max(1,leg.swingTicks),0,1);
+                  point=leg.swingFrom.lerp(leg.swingTo,ProjectedBodyMotion.smooth(phase));
+                  contact=ProjectedBodyMotion.swingLoad(phase);
+               }else if(leg.grounded&&leg.anchor!=null){point=leg.anchor;contact=1;}
+               else continue;
+               all=all.add(point);loaded=loaded.add(point.scale(contact));load+=contact;unloaded+=1-contact;count++;
+            }
+            rollLimit=.105;pitchLimit=.085;
+            var right=aerowalker.legs.LegSettings.forward(be).getClockWise().getNormal();
+            for(LegRuntime leg:legs)if(leg.grounded&&leg.state==LegRuntime.State.STANCE&&leg.gait().planar()){
+               double height=Math.max(1,leg.gait().standHeight());
+               double sx=Math.sin(leg.baseYaw),sz=Math.cos(leg.baseYaw);
+               rollLimit=ProjectedBodyMotion.planarLimit(rollLimit,height,right.getX()*sx+right.getZ()*sz);
+               pitchLimit=ProjectedBodyMotion.planarLimit(pitchLimit,height,facing.getX()*sx+facing.getZ()*sz);
+            }
+            if(count>0&&load>.1&&!idle&&!be.jumpCharging){
+               Vec3 shift=loaded.scale(1/load).subtract(all.scale(1.0/count));
+               Vec3 lateral=new Vec3(-fwd.z,0,fwd.x);
+                
+               double along=commandVel.dot(fwd),actual=velocity.x*fwd.x+velocity.z*fwd.z;
+               double inertial=clamp((along-actual)*.06,-.12,.12);
+               double recovery=(be.urgencyCause==2||be.urgencyCause==3)?be.urgency:0;
+               double activity=1-clamp((recovery-.35)/.55,0,1);
+               double normalizer=Math.max(.55,.22*minStand);
+               var target=ProjectedBodyMotion.target(shift.dot(lateral)/normalizer,shift.dot(fwd)/normalizer+inertial,
+                  unloaded/Math.max(1,count/2.0),minStand,transfer,activity,rollLimit,pitchLimit);
+               roll=target.roll();pitch=target.pitch();bob=target.bob();
+            }
+         }else{
+             
+            for(LegRuntime leg:legs) if(leg.grounded&&leg.state==LegRuntime.State.STANCE&&leg.gait().planar()) {
+               double height=Math.max(1,leg.gait().standHeight());
+               rollLimit=Math.min(rollLimit,.018/height);
+            }
+            roll=clamp(.12*transfer*rock/Math.max(1,n/2)*moving-be.yawRate*forward*.008,-rollLimit,rollLimit);
+            bob=-Math.min(.48,.045*minStand)*weight/Math.max(1,n/2)*moving-be.motionLanding;
+            pitch=clamp(.048*fore/Math.max(1,n/2)*moving*Math.signum(forward),-pitchLimit,pitchLimit);
+         }
       }
-      be.motionRoll+=(roll-be.motionRoll)*.35;
-      be.motionPitch+=(pitch-be.motionPitch)*.35;
-      be.motionBob+=(bob-be.motionBob)*.35;
+      boolean projected=FootContactDrive.standaloneGround(be);
+      if(projected){
+          
+         double inertia=1/Math.sqrt(Math.max(1,weightRatio));
+         double blend=.12+.10*inertia;
+         be.motionRoll=ProjectedBodyMotion.follow(be.motionRoll,roll,blend,.012);
+         be.motionPitch=ProjectedBodyMotion.follow(be.motionPitch,pitch,blend,.010);
+         be.motionBob=ProjectedBodyMotion.follow(be.motionBob,bob,blend,.028);
+      }else{
+         be.motionRoll+=(roll-be.motionRoll)*.35;
+         be.motionPitch+=(pitch-be.motionPitch)*.35;
+         be.motionBob+=(bob-be.motionBob)*.35;
+      }
    }
 
    private static Vec3 parkSpread(List<LegRuntime> legs, LegRuntime leg, BlockPos core) {

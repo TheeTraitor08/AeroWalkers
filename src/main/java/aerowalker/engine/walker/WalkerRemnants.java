@@ -12,6 +12,12 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import net.minecraft.world.level.block.Rotation;
+import aerowalker.engine.content.LegJointBlockEntity;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +98,91 @@ public final class WalkerRemnants extends SavedData {
       releaseRagdoll(root);
       var container=SubLevelContainer.getContainer(level);
       if(container!=null)RAGDOLLS.put(root,buildRagdoll(container,data,false));
+   }
+
+    
+
+
+
+   public static boolean prepareDetachedMerge(ServerLevel level, ServerSubLevel root) {
+      var remnants=get(level);
+      UUID id=root.getUniqueId();
+      CompoundTag data=remnants.entries.get(id);
+      if(data==null||!data.getBoolean("detached"))return true;
+      var container=SubLevelContainer.getContainer(level);
+      if(container==null||root.isRemoved())return false;
+      var tags=data.getList("legs",10);
+      if(tags.size()!=1)return false;
+      LegRuntime leg=LegRuntime.load(tags.getCompound(0));
+      if(leg==null)return false;
+      BuiltLeg b=leg.built;
+      int first=data.getInt("firstJoint");
+      if(first<0||first>b.joints.size()||b.segmentOffsets.length!=b.segments.size()||b.joints.size()!=b.segments.size()||b.restPivots.length!=b.joints.size())return false;
+      int rootIndex=b.segments.indexOf(id);
+      Vec3 rootOffset;
+      if(rootIndex>=0){
+         rootOffset=b.segmentOffsets[rootIndex];
+         if(first>rootIndex+1)return false;
+         first=rootIndex+1;
+      }else if(first<b.joints.size()&&b.joints.get(first).parent.equals(id)){
+         double[] pivot=b.restPivots[first];
+         rootOffset=new Vec3(pivot[0],pivot[1],pivot[2]).subtract(b.joints.get(first).parentPlot);
+      }else return false;
+       
+      if(first==b.joints.size()){remnants.entries.remove(id);remnants.setDirty();releaseRagdoll(id);return true;}
+      record Move(ServerSubLevel body,BlockPos offset,Set<BlockPos> cells){}
+      List<Move> moves=new ArrayList<>();Set<BlockPos> destinations=new HashSet<>();
+      List<BlockPos> joints=new ArrayList<>();
+      UUID parent=id;BlockPos parentShift=BlockPos.ZERO;
+      long count=0,budget=aerowalker.engine.WalkersConfig.maxBlocks();
+      for(int k=first;k<b.joints.size();k++){
+         var joint=b.joints.get(k);
+         if(!joint.parent.equals(parent)||!joint.child.equals(b.segments.get(k)))return false;
+         BlockPos mount=BlockPos.containing(joint.parentPlot);
+         if(!level.isLoaded(mount)||!LegAnchorLinks.jointPresent(level,joint)
+            ||!(level.getBlockEntity(mount) instanceof LegJointBlockEntity jbe)||!joint.child.equals(jbe.child()))return false;
+         if(!(container.getSubLevel(joint.child) instanceof ServerSubLevel child)||child.isRemoved()
+            ||WalkerTracker.isWalkerBody(level,joint.child)||ConstraintGuard.empty(child))return false;
+         Vec3 delta=b.segmentOffsets[k].subtract(rootOffset);
+         BlockPos shift=BlockPos.containing(Math.round(delta.x),Math.round(delta.y),Math.round(delta.z));
+         joints.add(mount.offset(parentShift));
+         var box=child.getPlot().getBoundingBox();
+         long sx=(long)box.maxX()-box.minX()+1,sy=(long)box.maxY()-box.minY()+1,sz=(long)box.maxZ()-box.minZ()+1;
+         if(sx<=0||sy<=0||sz<=0||sx>budget||sy>budget||sz>budget||sx*sy>budget*16||sx*sy*sz>budget*16)return false;
+         Set<BlockPos> cells=new java.util.LinkedHashSet<>();
+         for(int x=box.minX();x<=box.maxX();x++)for(int y=box.minY();y<=box.maxY();y++)for(int z=box.minZ();z<=box.maxZ();z++){
+            var source=new BlockPos(x,y,z);
+            if(!level.isLoaded(source))return false;
+            if(level.getBlockState(source).isAir())continue;
+            if(Sable.HELPER.getContaining(level,source)!=child)return false;
+            var target=source.offset(shift);
+            var owner=Sable.HELPER.getContaining(level,target);
+            if(!level.isLoaded(target)||!level.getBlockState(target).isAir()||(owner!=null&&owner!=root)||!destinations.add(target)||++count>budget)return false;
+            cells.add(source);
+         }
+         if(cells.isEmpty())return false;
+         moves.add(new Move(child,shift,cells));parent=joint.child;parentShift=shift;
+      }
+       
+       
+      var rootBox=root.getPlot().getBoundingBox();
+      long rx=(long)rootBox.maxX()-rootBox.minX()+1,ry=(long)rootBox.maxY()-rootBox.minY()+1,rz=(long)rootBox.maxZ()-rootBox.minZ()+1;
+      if(rx<=0||ry<=0||rz<=0||rx>budget||ry>budget||rz>budget||rx*ry>budget*16||rx*ry*rz>budget*16)return false;
+      for(int x=rootBox.minX();x<=rootBox.maxX();x++)for(int y=rootBox.minY();y<=rootBox.maxY();y++)for(int z=rootBox.minZ();z<=rootBox.maxZ();z++){
+         var pos=new BlockPos(x,y,z);if(!level.isLoaded(pos))return false;
+         if(!level.getBlockState(pos).isAir()&&++count>budget)return false;
+      }
+      releaseRagdoll(id);
+       
+       
+      for(int i=moves.size()-1;i>=0;i--){
+         Move move=moves.get(i);BlockPos anchor=move.cells().iterator().next();
+         BuiltLegAssembler.moveWithGlue(level,new SubLevelAssemblyHelper.AssemblyTransform(anchor,anchor.offset(move.offset()),0,Rotation.NONE,level),move.cells());
+         WalkerCargo.dropEmptied(move.body());
+      }
+      for(BlockPos pos:joints)if(level.getBlockEntity(pos) instanceof LegJointBlockEntity jbe)jbe.setChild(null,null,jbe.mount());
+      remnants.entries.remove(id);remnants.setDirty();BuiltLegAssembler.markEdited();
+      return true;
    }
 
    public static void adopt(WalkerCoreBlockEntity core, ServerLevel level, ServerSubLevel hull) {

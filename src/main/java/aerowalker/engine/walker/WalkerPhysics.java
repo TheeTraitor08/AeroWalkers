@@ -30,7 +30,8 @@ public final class WalkerPhysics {
    public static final double FALL_GRAVITY = 2.8;
    public static final int FALL_AFTER = 3;
 
-   private static void holdTilt(WalkerCoreBlockEntity be, ServerSubLevel sub, RigidBodyHandle handle, MassData mass) {
+   private static void holdTilt(WalkerCoreBlockEntity be, ServerSubLevel sub, RigidBodyHandle handle, MassData mass, double dt) {
+      if(gyroGround(be)){recoverOrientation(be,sub,handle,mass,dt);return;}
       Quaterniondc q = sub.logicalPose().orientation();
       Vector3d hullUp = q.transform(new Vector3d((double)0.0F, (double)1.0F, (double)0.0F));
       double tilt = hullUp.angle(be.surfaceUp);
@@ -57,7 +58,7 @@ public final class WalkerPhysics {
       }
    }
 
-   private static boolean airSteering(WalkerCoreBlockEntity be) {
+   public static boolean airSteering(WalkerCoreBlockEntity be) {
       return be.leanRollTarget != (double)0.0F || be.leanPitchTarget != (double)0.0F || be.mouseTurnTicks > 0;
    }
 
@@ -76,7 +77,8 @@ public final class WalkerPhysics {
 
       int keys = be.input;
       double side = (double)(((keys & 4) != 0 ? 1 : 0) - ((keys & 8) != 0 ? 1 : 0));
-      double turnScale=aerowalker.legs.GyroAuthority.turnScale(sub);
+      var gyro=gyroGround(be)?aerowalker.legs.GyroAuthority.budget(sub,be.totalMass):null;
+      double turnScale=gyro!=null?gyro.turn():aerowalker.legs.GyroAuthority.turnScale(sub);
       double rate = (side != 0 && (keys & 262144) == 0 ? side * 1.6 : Math.max(-1.6,Math.min(1.6,be.mouseTurnRate))) * turnScale;
       be.airYaw += rate * dt;
       double lag = Math.atan2(Math.sin(be.airYaw - yaw), Math.cos(be.airYaw - yaw));
@@ -94,10 +96,13 @@ public final class WalkerPhysics {
       double sinHalf = Math.sqrt(err.x * err.x + err.y * err.y + err.z * err.z);
       Vector3d rotErr = sinHalf > 1.0E-9 ? (new Vector3d(err.x, err.y, err.z)).mul((double)2.0F * Math.atan2(sinHalf, err.w) / sinHalf) : new Vector3d();
       Vector3d w = handle.getAngularVelocity(new Vector3d());
-      Vector3d dw = rotErr.mul((double)4.0F).add(frame.transformInverse(new Vector3d((double)0.0F, rate, (double)0.0F))).sub(w);
+      Vector3d dw = new Vector3d(rotErr).mul((double)4.0F).add(frame.transformInverse(new Vector3d((double)0.0F, rate, (double)0.0F))).sub(w);
       Vector3d angular = q.transformInverse(dw, new Vector3d());
       mass.getInertiaTensor().transform(angular).mul((double)0.25F);
-      applyStabilizedImpulse(handle,new Vector3d(),angular,true,be,sub,0);
+      if(gyro!=null){
+         angular=walkerAttitude(be,sub,handle,mass,rotErr,frame.transformInverse(new Vector3d(0,rate,0)),dt,false);
+         if(angular.isFinite())handle.applyLinearAndAngularImpulse(new Vector3d(),angular,true);
+      }else applyStabilizedImpulse(handle,new Vector3d(),angular,true,be,sub,0);
       be.desiredYaw = be.airYaw;
    }
 
@@ -110,7 +115,14 @@ public final class WalkerPhysics {
 
    public static void substep(WalkerCoreBlockEntity be, ServerSubLevel sub, RigidBodyHandle handle, double dt) {
       if(!Double.isFinite(dt)||dt<=0||dt>.1||!handle.isValid())return;
-      if(!be.climbing&&!be.groundPoseValid(sub)){be.releaseUnsupportedPose();return;}
+      if(be.walking().isEmpty()&&!be.flying&&!be.swimming){be.invalidateGroundSupport();holdOn(be,sub,handle);return;}
+      if(!be.climbing&&!be.groundPoseValid(sub)){
+         be.releaseUnsupportedPose();
+         var mass=sub.getMassTracker();
+         if(gyroGround(be)&&!be.walking().isEmpty()&&mass!=null&&!mass.isInvalid())recoverOrientation(be,sub,handle,mass,dt);
+         return;
+      }
+      if(BuiltLegDriver.projectedMode(be)){originalGroundSupport(be,sub,handle,dt);return;}
       boolean applied=false;
       try {
       if (be.dashVelocity != null) {
@@ -124,7 +136,7 @@ public final class WalkerPhysics {
          }
 
          Vector3d spin=handle.getAngularVelocity(new Vector3d());
-         applied=true; launchAssembly(handle,dv,new Vector3d(-spin.x*.85,0,-spin.z*.85),be);
+         applied=true; launchAssembly(handle,dv,gyroGround(be)?new Vector3d():new Vector3d(-spin.x*.85,0,-spin.z*.85),be);
          be.jumpVelocity = (double)0.0F;
          be.jumpPush = null;
       } else {
@@ -141,7 +153,7 @@ public final class WalkerPhysics {
                      } else {
                         be.airYaw = Double.NaN;
                         if (!be.flying && be.targetUp == null) {
-                           holdTilt(be, sub, handle, mass);
+                           holdTilt(be, sub, handle, mass, dt);
                         }
                      }
 
@@ -170,7 +182,7 @@ public final class WalkerPhysics {
                      double vyWanted = Math.max((double)-6.0F, Math.min((double)4.0F, (double)4.0F * heightError + slope));
                      if(be.swimming&&heightError>0)vyWanted=Math.max(vyWanted,Math.min(4,heightError*6));
                      Vector3d desired=new Vector3d(be.targetVelocity.x,vyWanted,be.targetVelocity.z);
-                     if(assisted&&be.supportPoint!=null&&!be.jumpCharging&&be.airTicks==0){
+                     if(assisted&&!gyroGround(be)&&be.supportPoint!=null&&!be.jumpCharging&&be.airTicks==0){
                         Vector3dc localCom=mass.getCenterOfMass();
                         Vec3 worldCom=sub.logicalPose().transformPosition(localCom==null?Vec3.atCenterOf(be.getBlockPos()):new Vec3(localCom.x(),localCom.y(),localCom.z()));
                         Vec3 offset=be.supportPoint.subtract(WalkerFrame.intoFrame(frame,scale,worldCom).add(be.assemblyComOffset));
@@ -181,7 +193,7 @@ public final class WalkerPhysics {
                         Vector3d correction=new Vector3d(offset.x*gain,0,offset.z*gain);
                         if(correction.isFinite()){if(correction.length()>max)correction.normalize(max);desired.add(correction);}
                      }
-                     if(assisted&&!FootContactDrive.standaloneGround(be)&&!be.parked&&be.stanceCount==1&&be.supportPoint!=null) {
+                     if(assisted&&!gyroGround(be)&&!FootContactDrive.standaloneGround(be)&&!be.parked&&be.stanceCount==1&&be.supportPoint!=null) {
 
                         Vector3dc comLocal=mass.getCenterOfMass();
                         Vec3 comWorld=sub.logicalPose().transformPosition(comLocal==null?Vec3.atCenterOf(be.getBlockPos()):new Vec3(comLocal.x(),comLocal.y(),comLocal.z()));
@@ -246,7 +258,7 @@ public final class WalkerPhysics {
 
                      double sinHalf = Math.sqrt(err.x * err.x + err.y * err.y + err.z * err.z);
                      Vector3d rotErr = sinHalf > 1.0E-9 ? (new Vector3d(err.x, err.y, err.z)).mul((double)2.0F * Math.atan2(sinHalf, err.w) / sinHalf) : new Vector3d();
-                     Vector3d dw = rotErr.mul((double)4.0F).add(frame.transformInverse(new Vector3d((double)0.0F, be.yawRate, (double)0.0F))).sub(w);
+                     Vector3d dw = new Vector3d(rotErr).mul((double)4.0F).add(frame.transformInverse(new Vector3d((double)0.0F, be.yawRate, (double)0.0F))).sub(w);
                      double tilt = Math.acos(Math.max((double)-1.0F, Math.min((double)1.0F, q.transform(new Vector3d((double)0.0F, (double)1.0F, (double)0.0F)).dot(be.surfaceUp))));
                      if (!assisted && !be.comSupported && !be.selfBalancing() && rotErr.length() < MAX_FREE_TILT && tilt < WalkerBrain.MAX_TILT) {
                         dw.x *= 0.12;
@@ -261,7 +273,8 @@ public final class WalkerPhysics {
 
                      Vector3d angular = q.transformInverse(dw, new Vector3d());
                      inertia.transform(angular).mul((double)0.25F * support);
-                     if (losingFooting && !contactDrive) {
+                     if(gyroGround(be))angular=walkerAttitude(be,sub,handle,mass,rotErr,frame.transformInverse(new Vector3d(0,be.yawRate,0)),dt,true);
+                     if (losingFooting && !contactDrive && !gyroGround(be)) {
                         Vector3d c = frame.transform(new Vector3d(sub.logicalPose().position())).div(scale);
                         Vector3d r = (new Vector3d(be.supportPoint.x - c.x(), (double)0.0F, be.supportPoint.z - c.z())).mul(scale);
                         angular.add(q.transformInverse(frame.transformInverse(r.cross(new Vector3d((double)0.0F, Math.max((double)0.0F, impulse.y) * scale, (double)0.0F), new Vector3d())), new Vector3d()));
@@ -280,11 +293,149 @@ public final class WalkerPhysics {
       } finally {finishHullStep(be,sub,handle,dt,applied);}
    }
 
+   private static void originalGroundSupport(WalkerCoreBlockEntity be, ServerSubLevel sub, RigidBodyHandle handle, double dt) {
+      if (be.dashVelocity != null) {
+         handle.addLinearAndAngularVelocity(be.dashVelocity, new Vector3d());
+         be.dashVelocity = null;
+      } else if (be.jumpVelocity > (double)0.0F) {
+         Vector3d vNow = handle.getLinearVelocity(new Vector3d());
+         Vector3d dv = new Vector3d((double)0.0F, be.jumpVelocity - vNow.y, (double)0.0F);
+         if (be.jumpPush != null) {
+            dv.add(be.jumpPush.x - vNow.x, (double)0.0F, be.jumpPush.z - vNow.z);
+         }
+
+         handle.addLinearAndAngularVelocity(dv, new Vector3d());
+         be.jumpVelocity = (double)0.0F;
+         be.jumpPush = null;
+      } else {
+         holdOn(be, sub, handle);
+         int legs = be.walking().size();
+         if (legs != 0) {
+            MassData mass = sub.getMassTracker();
+            if (mass != null && !mass.isInvalid()) {
+               Level level = be.getLevel();
+               if (level != null) {
+                  double currentHullMass=mass.getMass();
+                  double currentAssemblyMass=Math.max(currentHullMass,be.totalMass);
+                  boolean massChanged=aerowalker.legs.WalkerBalance.massChanged(be.lastSupportHullMass,currentHullMass)
+                      ||aerowalker.legs.WalkerBalance.massChanged(be.lastSupportAssemblyMass,currentAssemblyMass);
+                  if(massChanged)be.massSettleTime=.30;
+                  else be.massSettleTime=Math.max(0,be.massSettleTime-dt);
+                  be.lastSupportHullMass=currentHullMass;
+                  be.lastSupportAssemblyMass=currentAssemblyMass;
+                   
+                  boolean loadStalled=PlatformSupport.travelBlocked(be,sub);
+                  if(loadStalled){be.targetVelocity.zero();be.turnRate=be.yawRate=0;}
+                  var tipped=PlatformSupport.tippedContact(be,sub);
+                  int actualStance=tipped==null?be.stanceCount:tipped.feet();
+                  if (actualStance == 0) {
+                     be.lastSupportVerticalSpeed=Double.NaN;
+                     if (!loadStalled && !be.flying && !be.swimming && airSteering(be)) {
+                        airSteer(be, sub, handle, mass, dt);
+                     } else {
+                        be.airYaw = Double.NaN;
+                        if (!be.flying && be.targetUp == null) {
+                           holdTilt(be, sub, handle, mass, dt);
+                        }
+                     }
+
+
+                  } else {
+                     double m = mass.getMass();
+                     double response = 1-Math.pow(.75,dt/.025);
+                     Matrix3dc inertia = mass.getInertiaTensor();
+                     Quaterniondc q = sub.logicalPose().orientation();
+                     Quaterniondc frame = be.toSurface;
+                     double scale = WalkerFrame.scaleOf(sub.logicalPose());
+                     Vector3d v = frame.transform(handle.getLinearVelocity(new Vector3d())).div(scale);
+                     Vector3d w = handle.getAngularVelocity(new Vector3d());
+                     Vector3d g = frame.transform(new Vector3d(DimensionPhysicsData.getGravity(level))).div(scale);
+                     if(massChanged&&be.airTicks==0&&!be.jumpCharging&&aerowalker.legs.WalkerBalance.editKick(be.lastSupportVerticalSpeed,v.y)) {
+                        double settled=Math.max(0,be.lastSupportVerticalSpeed);
+                        handle.addLinearAndAngularVelocity(frame.transformInverse(new Vector3d(0,(settled-v.y)*scale,0)),new Vector3d());
+                        v.y=settled;
+                     }
+                     be.lastSupportVerticalSpeed=v.y;
+                     double support = Math.min((double)1.0F, (double)actualStance / Math.max((double)1.0F, Math.ceil((double)legs / (double)2.0F))) * be.supportScale;
+                     double slope = Math.min(-(be.terrainNormal.x * be.targetVelocity.x + be.terrainNormal.z * be.targetVelocity.z) / Math.max(0.3, be.terrainNormal.y), be.groundFallRate);
+                     double heightError=tipped==null?be.heightError:-tipped.gap();
+                     if(tipped==null&&Double.isFinite(be.stanceCoreHeight)) {
+                         
+                         
+                        Vec3 coreWorld=sub.logicalPose().transformPosition(Vec3.atCenterOf(be.getBlockPos()));
+                        heightError=be.stanceCoreHeight-WalkerFrame.intoFrame(frame,scale,coreWorld).y;
+                     }
+                     double vyWanted = Math.max((double)-6.0F, Math.min((double)4.0F, (double)4.0F * heightError + (tipped==null?slope:0)));
+                     if(be.massSettleTime>0)vyWanted=Math.min(vyWanted,.20);
+                     Vector3d impulse = (new Vector3d(be.targetVelocity.x - v.x, vyWanted - v.y, be.targetVelocity.z - v.z)).mul(m * response * support);
+                     if (be.dashCarry > 0) {
+                        impulse.x *= 0.1;
+                        impulse.z *= 0.1;
+                     }
+
+                     impulse.add(-g.x * m * dt * support, -g.y * m * dt * support, -g.z * m * dt * support);
+                     if (be.tippingOver && !be.flying && !be.swimming && be.upright() && be.supportScale < (double)1.0F) {
+                        double extra = 1.7999999999999998 * m * dt * ((double)1.0F - be.supportScale);
+                        impulse.add(g.x * extra, g.y * extra, g.z * extra);
+                     }
+
+                     if (impulse.y < (double)0.0F && !be.flying && !be.swimming && be.upright()) {
+                        impulse.y = (double)0.0F;
+                     }
+
+                     if(be.massSettleTime>0)impulse.y=aerowalker.legs.WalkerBalance.settlingLift(impulse.y,m,Math.max(0,-g.y),dt,v.y);
+                     impulse.y=PlatformSupport.limitLift(be,mass,Math.max(0,-g.y),dt,impulse.y,tipped==null?be.groundLoadUnits:tipped.loadUnits());
+                     double normal = impulse.y;
+                     if(PlatformSupport.overloaded(be)){
+                        var contact=tipped==null?PlatformSupport.actualContact(be,sub):tipped;
+                        if(contact.feet()>0&&contact.gap()<=.025)normal=Math.max(normal,m*Math.max(0,-g.y)*dt*support);
+                     }
+                     double horizontal = Math.hypot(impulse.x, impulse.z);
+                     double limit = be.friction * Math.max((double)0.0F, normal);
+                     if (!be.flying && !be.swimming && be.upright() && horizontal > limit && horizontal > 1.0E-9) {
+                        double k = limit / horizontal;
+                        impulse.x *= k;
+                        impulse.z *= k;
+                     }
+
+                     Direction facing = aerowalker.legs.LegSettings.forward(be);
+                     Vec3i fwd = facing.getNormal();
+                     Vec3i right = facing.getClockWise().getNormal();
+                     Quaterniond lean = (new Quaterniond()).rotationAxis(be.leanRoll + be.motionRoll + be.flightRoll, (double)fwd.getX(), (double)fwd.getY(), (double)fwd.getZ()).mul((new Quaterniond()).rotationAxis(be.leanPitch + (FootContactDrive.standaloneGround(be)?be.motionPitch:0) + be.flightPitch, (double)right.getX(), (double)right.getY(), (double)right.getZ()));
+                     Quaterniond goal = (new Quaterniond(frame)).conjugate().mul((new Quaterniond()).rotationTo((double)0.0F, (double)1.0F, (double)0.0F, be.terrainNormal.x, be.terrainNormal.y, be.terrainNormal.z)).mul((new Quaterniond()).rotationY(be.desiredYaw)).mul(lean);
+                     Quaterniond err = goal.mul(q.conjugate(new Quaterniond()));
+                     if (err.w < (double)0.0F) {
+                        err.set(-err.x, -err.y, -err.z, -err.w);
+                     }
+
+                     double sinHalf = Math.sqrt(err.x * err.x + err.y * err.y + err.z * err.z);
+                     Vector3d rotErr = sinHalf > 1.0E-9 ? (new Vector3d(err.x, err.y, err.z)).mul((double)2.0F * Math.atan2(sinHalf, err.w) / sinHalf) : new Vector3d();
+                      
+                      
+                     Vector3d reaction=tipped==null?PlatformSupport.moment(be,sub,mass,impulse.y):PlatformSupport.moment(be,sub,mass,impulse.y,tipped.points(),tipped.feet());
+                     Vector3d angular=walkerAttitude(be,sub,handle,mass,rotErr,frame.transformInverse(new Vector3d(0,be.yawRate,0)),dt,true,reaction).add(reaction);
+
+                     if (BuiltLegDriver.finite((Vector3dc)impulse) && BuiltLegDriver.finite((Vector3dc)angular)) {
+                        impulse.mul(scale);
+                        handle.applyLinearAndAngularImpulse(q.transformInverse(frame.transformInverse(impulse, new Vector3d()), new Vector3d()), angular, true);
+                     } else {
+                        if (level.getGameTime() % 100L == 0L) {
+                           aerowalker.engine.WalkerEngine.LOGGER.warn("Walker at {}: hull impulse {} / {} is not a number - skipped (height error {}, target velocity {}, stance {})", new Object[]{be.getBlockPos(), impulse, angular, be.heightError, be.targetVelocity, be.stanceCount});
+                        }
+
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
+
    private static void holdOn(WalkerCoreBlockEntity be, ServerSubLevel sub, RigidBodyHandle handle) {
       BlockPos core = be.getBlockPos();
 
       for(LegRuntime leg : be.legs) {
-         if(leg.arm && NativeArmDrive.active(be,leg.built)) continue;
+         if(leg.damaged || leg.arm && NativeArmDrive.active(be,leg.built)) continue;
          WalkerCargo.Grip grip = leg.grip;
          if (grip != null && grip.segment() < leg.built.segmentOffsets.length) {
             Vec3 off = leg.built.segmentOffsets[grip.segment()];
@@ -307,6 +458,57 @@ public final class WalkerPhysics {
 
    }
 
+ private static Vector3d walkerAttitude(WalkerCoreBlockEntity c,ServerSubLevel s,RigidBodyHandle body,MassData mass,Vector3d worldError,Vector3d worldFeed,double dt,boolean supported){
+  return walkerAttitude(c,s,body,mass,worldError,worldFeed,dt,supported,new Vector3d());
+ }
+ private static Vector3d walkerAttitude(WalkerCoreBlockEntity c,ServerSubLevel s,RigidBodyHandle body,MassData mass,Vector3d worldError,Vector3d worldFeed,double dt,boolean supported,Vector3d localReaction){
+  var q=s.logicalPose().orientation();
+  var budget=aerowalker.legs.GyroAuthority.budget(s,c.totalMass);
+  var axis=new Vector3d(c.surfaceUp);
+  var spin=body.getAngularVelocity(new Vector3d());
+  if(!axis.isFinite()||axis.lengthSquared()<1e-12||!spin.isFinite()||!worldError.isFinite()||!worldFeed.isFinite())return new Vector3d();
+  axis.normalize();
+   
+  double yawError=worldError.dot(axis),yawSpin=spin.dot(axis),yawFeed=worldFeed.dot(axis);
+   
+   
+  var error=q.transformInverse(new Vector3d(worldError).fma(-yawError,axis));
+  var localSpin=q.transformInverse(new Vector3d(spin));
+  var tensor=mass.getInertiaTensor();
+  var tiltImpulse=new Vector3d(
+      tensor.m00()*budget.deltaX(error.x,localSpin.x,dt,supported),0,
+      tensor.m22()*budget.deltaZ(error.z,localSpin.z,dt,supported));
+  if(localReaction.isFinite()) {
+   tiltImpulse.x-=budget.authorityX()*localReaction.x;
+   tiltImpulse.z-=budget.authorityZ()*localReaction.z;
+  }
+  if(supported||budget.y()>0){
+   double headingAuthority=aerowalker.legs.WalkerBalance.coverage(budget.y()*aerowalker.legs.WalkerBalance.WALKER_GYRO_BOOST,budget.load());
+    
+   boolean turning=!supported||Math.abs(c.yawRate)>1e-4||aerowalker.linkage.ConvoyFuelBalance.linked(c);
+   double rate=yawFeed+(turning?Math.max(-.8,Math.min(.8,yawError*2))*headingAuthority:0);
+   double localRate=q.transformInverse(new Vector3d(axis).mul(rate)).y;
+   tiltImpulse.y=tensor.m11()*aerowalker.legs.WalkerBalance.steeringDelta(localRate,localSpin.y,dt);
+  }
+  return tiltImpulse.isFinite()?tiltImpulse:new Vector3d();
+ }
+ private static void recoverOrientation(WalkerCoreBlockEntity c,ServerSubLevel s,RigidBodyHandle body,MassData mass,double dt){
+  var q=s.logicalPose().orientation();
+  var up=q.transform(new Vector3d(0,1,0));
+  var target=new Vector3d(c.surfaceUp);
+  if(!up.isFinite()||!target.isFinite()||target.lengthSquared()<1e-9)return;
+  target.normalize();
+  double angle=Math.acos(Math.max(-1,Math.min(1,up.dot(target))));
+  Vector3d error=up.cross(target,new Vector3d());
+  if(error.lengthSquared()>1e-10)error.normalize(Math.min(angle,.65));
+  else if(angle>Math.PI/2)error=q.transform(new Vector3d(.65,0,0));
+  else error.zero();
+  var impulse=walkerAttitude(c,s,body,mass,error,new Vector3d(),dt,false);
+  if(impulse.isFinite())body.applyLinearAndAngularImpulse(new Vector3d(),impulse,true);
+ }
+
+ private static boolean gyroGround(WalkerCoreBlockEntity c){return c.upright()&&!c.climbing&&!c.flying&&!c.swimming&&!c.folded;}
+
  private static void applyStabilizedImpulse(RigidBodyHandle body,Vector3dc linear,Vector3dc angular,boolean local,WalkerCoreBlockEntity c,ServerSubLevel s,double dt){
   double x=0,y=0,z=0;
   for(var a:s.getPlot().getBlockEntityActors())if(a instanceof StabilizerEntity e&&!e.isRemoved()){switch(e.axis()){case X->{x+=e.strength()*e.responsiveness()*e.correction();}case Z->{z+=e.strength()*e.responsiveness()*e.correction();}case Y->{y+=e.strength()*e.responsiveness()*e.correction();}}}
@@ -322,8 +524,10 @@ public final class WalkerPhysics {
   boolean supported=c.stanceCount>0&&(c.comSupported||c.selfBalancing())&&!c.flying&&!c.swimming&&!c.climbing&&!c.folded;
   double sx=aerowalker.legs.NativeGaitPolicy.gyroScale(x,supported,attached&&!c.flying);
   double sz=aerowalker.legs.NativeGaitPolicy.gyroScale(z,supported,attached&&!c.flying);
+  boolean ground=gyroGround(c);
   var torque=new Vector3d(angular.x()*sx,angular.y()*yaw,angular.z()*sz);
   if(!local){var t=q.transformInverse(new Vector3d(angular));t.mul(sx,yaw,sz);torque=q.transform(t);}
+  if(ground)torque=new Vector3d(angular);  
   boolean waterFlight=c.flying&&aerowalker.FlightSupport.waterSurface(c);
   if(waterFlight){
    var t=local?new Vector3d(angular):q.transformInverse(new Vector3d(angular));
@@ -356,22 +560,27 @@ public final class WalkerPhysics {
 
    double step=aerowalker.legs.ContactSuspension.gain(dt,17)/.25;
    var nativeTorque=local?new Vector3d(angular):q.transformInverse(new Vector3d(angular));
-   nativeTorque.mul(aerowalker.legs.ContactSuspension.gyro(x,drive.supported()),drive.supported()?yaw:0,aerowalker.legs.ContactSuspension.gyro(z,drive.supported())).mul(step);
+   if(ground){if(!drive.supported())nativeTorque.y=0;}
+   else nativeTorque.mul(aerowalker.legs.ContactSuspension.gyro(x,drive.supported()),drive.supported()?yaw:0,aerowalker.legs.ContactSuspension.gyro(z,drive.supported())).mul(step);
 
    var mass=s.getMassTracker();
    double base=drive.supported()&&mass!=null&&!mass.isInvalid()?mass.getMass()*4:0;
+   double loadMass=mass!=null&&!mass.isInvalid()?Math.max(mass.getMass(),Double.isFinite(c.totalMass)?c.totalMass:mass.getMass()):0;
    double stepDt=java.lang.Math.min(dt,.05);
-   nativeTorque.x=aerowalker.legs.GyroAuthority.limit(nativeTorque.x,(base+6000*x)*stepDt);
-   nativeTorque.z=aerowalker.legs.GyroAuthority.limit(nativeTorque.z,(base+6000*z)*stepDt);
+   if(!ground){
+    nativeTorque.x=aerowalker.legs.GyroAuthority.limit(nativeTorque.x,(base+aerowalker.legs.GyroCapacity.torque(x,loadMass))*stepDt);
+    nativeTorque.z=aerowalker.legs.GyroAuthority.limit(nativeTorque.z,(base+aerowalker.legs.GyroCapacity.torque(z,loadMass))*stepDt);
+   }
    torque=local?nativeTorque:q.transform(nativeTorque);
-   torque.add(drive.moment());
+   if(!ground)torque.add(drive.moment());
   }
-  if(!aerowalker.engine.walker.FootContactDrive.active(c)&&!attached&&!c.swimming&&!c.flying){
+  if(!ground&&!aerowalker.engine.walker.FootContactDrive.active(c)&&!attached&&!c.swimming&&!c.flying){
    var mass=s.getMassTracker();double base=supported&&mass!=null&&!mass.isInvalid()?mass.getMass()*4:0;
+   double loadMass=mass!=null&&!mass.isInvalid()?Math.max(mass.getMass(),Double.isFinite(c.totalMass)?c.totalMass:mass.getMass()):0;
    double stepDt=dt>0?java.lang.Math.min(dt,.05):.025;
    var t=local?torque:q.transformInverse(torque);
-   t.x=aerowalker.legs.GyroAuthority.limit(t.x,(base+6000*x)*stepDt);
-   t.z=aerowalker.legs.GyroAuthority.limit(t.z,(base+6000*z)*stepDt);
+   t.x=aerowalker.legs.GyroAuthority.limit(t.x,(base+aerowalker.legs.GyroCapacity.torque(x,loadMass))*stepDt);
+   t.z=aerowalker.legs.GyroAuthority.limit(t.z,(base+aerowalker.legs.GyroCapacity.torque(z,loadMass))*stepDt);
    torque=local?t:q.transform(t);
   }
   if(dt>0&&c.swimming){
@@ -387,13 +596,28 @@ public final class WalkerPhysics {
     world.x*=factor;world.z*=factor;force.set(local?q.transformInverse(world):world);
    }
   }
+  if(ground&&dt>0){
+   var mass=s.getMassTracker();
+   if(mass!=null&&!mass.isInvalid()){
+    double scale=WalkerFrame.scaleOf(s.logicalPose());
+    var surface=c.toSurface.transform(local?q.transform(new Vector3d(force)):new Vector3d(force)).div(scale);
+    var g=c.toSurface.transform(new Vector3d(DimensionPhysicsData.getGravity(s.getLevel()))).div(scale);
+    surface.y=PlatformSupport.limitLift(c,mass,Math.max(0,-g.y),dt,surface.y);
+    double h=Math.hypot(surface.x,surface.z),friction=Math.max(0,c.friction)*surface.y;
+    if(h>friction&&h>1e-9){surface.x*=friction/h;surface.z*=friction/h;}
+    var reaction=PlatformSupport.moment(c,s,mass,surface.y);
+    var world=c.toSurface.transformInverse(surface.mul(scale));
+    force.set(local?q.transformInverse(world):world);
+    torque.add(local?reaction:q.transform(reaction));
+   }
+  }
   body.applyLinearAndAngularImpulse(force,torque,local);
  }
 
  private static void finishHullStep(WalkerCoreBlockEntity c,ServerSubLevel s,RigidBodyHandle body,double dt,boolean applied){
   if(!applied)aerowalker.legs.FootModes.ballast(c,s,body,dt);
   aerowalker.linkage.GroundConvoyDrive.brake(c,s,body,dt);
-  if(body.isValid()&&dt>0&&!c.climbing&&!c.flying&&!c.folded&&c.upright()&&(!FootContactDrive.standaloneGround(c)||c.stanceCount==0||c.airTicks>0)){
+  if(!gyroGround(c)&&body.isValid()&&dt>0&&!c.climbing&&!c.flying&&!c.folded&&c.upright()&&(!FootContactDrive.standaloneGround(c)||c.stanceCount==0||c.airTicks>0)){
    var up=s.logicalPose().orientation().transform(new Vector3d(0,1,0));
    var axis=up.cross(new Vector3d(0,1,0),new Vector3d());
    double tilt=java.lang.Math.acos(java.lang.Math.max(-1,java.lang.Math.min(1,up.y)));

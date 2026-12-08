@@ -51,7 +51,7 @@ public final class BuiltLegDriver {
          for(LegRuntime leg : be.legs) {
             BuiltLeg built = leg.built;
             int count = Math.min(built.joints.size(),built.segments.size());
-            long expected = leg.configuredArm ? (long)count*(count+1)/2 : Math.max(0,2L*count-1);
+            long expected = (long)count*(count+1)/2;
             if (count>0 && (built.contactFilters.size()!=expected || !built.contactFilters.stream().allMatch(PhysicsConstraintHandle::isValid))) {
                releaseFilters(built);
                ServerSubLevel hull = sub(container, ((BuiltLeg.Joint)built.joints.get(0)).parent);
@@ -68,7 +68,7 @@ public final class BuiltLegDriver {
                         Vec3 segAnchor = ((BuiltLeg.Joint)built.joints.get(k)).childPlot;
                         all &= addFilter(pipeline, built, hull, seg, hullAnchor, segAnchor);
 
-                        int first = leg.configuredArm ? 0 : Math.max(0,k-1);
+                        int first = 0;
                         for(int j=first;j<k;j++) {
                            ServerSubLevel parent = sub(container, built.segments.get(j));
                            if(parent!=null) all &= addFilter(pipeline,built,parent,seg,built.joints.get(j).childPlot,segAnchor);
@@ -181,7 +181,8 @@ public final class BuiltLegDriver {
                }
             } else {
                if (!leg.arm && !leg.heldElsewhere()) {
-                  solveWalkingPose(be, body, leg, framePose, time);
+                  if(projectedMode(be)) originalGroundIK(be,body,leg,framePose,time);
+                  else solveWalkingPose(be, body, leg, framePose, time);
                   continue;
                }
                Vec3 t = leg.airFootLocal(core, (double)time, framePose::transformPositionInverse).subtract(Vec3.atLowerCornerOf(core));
@@ -194,6 +195,116 @@ public final class BuiltLegDriver {
       }
 
       } finally {try{aerowalker.legs.OffsetterSettings.enforce(be);aerowalker.legs.LimbIK.end();}finally{aerowalker.legs.LegSettings.leave();}}
+   }
+
+   public static boolean projectedMode(WalkerCoreBlockEntity c) {
+      return !c.flying && !c.swimming && !c.climbing && !c.folded && !aerowalker.linkage.ConvoyFuelBalance.linked(c) && !aerowalker.legs.FootModes.amphibious(c,c.walking());
+   }
+   private static void originalGroundIK(WalkerCoreBlockEntity be, ServerSubLevel hull, LegRuntime leg, Pose3dc frame, long time) {
+      if(!be.upright() || !be.groundPoseValid(hull)) return;
+      BuiltLeg b=leg.built;
+      BlockPos core=be.getBlockPos();
+      Vec3 foot = leg.state==LegRuntime.State.STANCE && !leg.grounded && !leg.groundSeek
+          ? frame.transformPosition(leg.airFootLocal(core,be.gaitSampleTime,frame::transformPositionInverse))
+          : leg.footWorld(be.gaitSampleTime).add(0,.04,0);
+      Vec3 target=frame.transformPositionInverse(foot).subtract(Vec3.atLowerCornerOf(core));
+      double[] goal=b.angles.clone();
+      if(b.dynamicFoot()) aerowalker.legs.DynamicFeet.solve(be,hull,leg,frame,foot,target,goal);
+      else b.chain.solveRobust(new double[]{target.x,target.y,target.z},goal,6,.05);
+      if(finite(goal)) for(int i=0;i<goal.length;i++) {
+          
+         if(b.dynamicFoot() && i==goal.length-1) b.angles[i]=goal[i];
+         else b.angles[i]+=Math.max(-.2,Math.min(.2,goal[i]-b.angles[i]));
+      }
+   }
+   private static Map<UUID, WalkerCargo.Pose> projectedGround(WalkerCoreBlockEntity be, ServerSubLevel body, double dt) {
+      Map<UUID, WalkerCargo.Pose> posed = new HashMap();
+      Level var6 = be.getLevel();
+      if (!(var6 instanceof ServerLevel level)) {
+         return posed;
+      } else {
+         ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+         if (container == null) {
+            return posed;
+         } else {
+            Quaterniondc qBody = body.logicalPose().orientation();
+            Vec3 coreCorner = Vec3.atLowerCornerOf(be.getBlockPos());
+
+            for(LegRuntime leg : be.legs) {
+               if (leg.arm || leg.damaged || leg.heldElsewhere()) continue;
+               BuiltLeg built = leg.built;
+               int n = Math.min(Math.min(built.segments.size(), built.joints.size()), built.segmentOffsets.length);
+               if (finite(built.angles) && finite((Vector3dc)body.logicalPose().position())) {
+                  if (built.prevDesired == null || built.prevDesired.length != n) {
+                     built.prevDesired = new Vec3[n];
+                     built.prevDesiredRot = new Quaterniond[n];
+                  }
+
+                  double[] pose = aerowalker.animation.LegAnimations.pose(be,leg,built.angles);
+                  double[][] pts = built.chain.forward(pose, null);
+                  Quaterniond q = new Quaterniond();
+
+                  for(int k = 0; k < n; ++k) {
+                     double[] a = built.restAxes[k];
+                     q.mul((new Quaterniond()).fromAxisAngleRad(a[0], a[1], a[2], pose[k]));
+                     ServerSubLevel seg = sub(container, (UUID)built.segments.get(k));
+                     if (seg != null && !ConstraintGuard.empty(seg)) {
+                        RigidBodyHandle h = RigidBodyHandle.of(seg);
+                        if (h != null && h.isValid()) {
+                           Vector3dc origin = seg.logicalPose().rotationPoint();
+                           Vec3 off = built.segmentOffsets[k];
+                           double[] pr = built.restPivots[k];
+                           double[] pc = pts[k];
+                           Vector3d rel = q.transform(new Vector3d(origin.x() + off.x - pr[0], origin.y() + off.y - pr[1], origin.z() + off.z - pr[2])).add(pc[0], pc[1], pc[2]);
+                           Vec3 desired = body.logicalPose().transformPosition(coreCorner.add(rel.x, rel.y, rel.z));
+                           Quaterniond qDesired = (new Quaterniond(qBody)).mul(q);
+                           Vec3 prev = built.prevDesired[k];
+                           Vector3d v = prev == null ? new Vector3d() : new Vector3d((desired.x - prev.x) / dt, (desired.y - prev.y) / dt, (desired.z - prev.z) / dt);
+                           if (v.length() > (double)40.0F) {
+                              v.normalize((double)40.0F);
+                           }
+
+                           Quaterniond prevRot = built.prevDesiredRot[k];
+                           Vector3d w = new Vector3d();
+                           if (prevRot != null) {
+                              Quaterniond d = (new Quaterniond(qDesired)).mul((new Quaterniond(prevRot)).conjugate());
+                              if (d.w < (double)0.0F) {
+                                 d.set(-d.x, -d.y, -d.z, -d.w);
+                              }
+
+                              double sh = Math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+                              if (sh > 1.0E-9) {
+                                 w = (new Vector3d(d.x, d.y, d.z)).mul((double)2.0F * Math.atan2(sh, d.w) / sh / dt);
+                              }
+
+                              if (w.length() > (double)40.0F) {
+                                 w.normalize((double)40.0F);
+                              }
+                           }
+
+                           built.prevDesired[k] = desired;
+                           built.prevDesiredRot[k] = new Quaterniond(qDesired);
+                           h.teleport(new Vector3d(desired.x, desired.y, desired.z), qDesired);
+                           
+
+                           Vector3d vNow = h.getLinearVelocity(new Vector3d());
+                           Vector3d wNow = h.getAngularVelocity(new Vector3d());
+                           posed.put((UUID)built.segments.get(k), new WalkerCargo.Pose(new Vector3d(desired.x, desired.y, desired.z), new Quaterniond(qDesired), new Vector3d(origin), new Vector3d(v), new Vector3d(w)));
+                           h.addLinearAndAngularVelocity(v.sub(vNow, new Vector3d()), w.sub(wNow, new Vector3d()));
+                        }
+                     }
+                  }
+                  WalkerSnap.connected(be,body,leg,pose);
+               } else {
+                  
+                  Arrays.fill(built.angles, (double)0.0F);
+                  built.prevDesired = null;
+               }
+            }
+
+            return posed;
+         }
+      }
    }
 
    static void solveWalkingPose(WalkerCoreBlockEntity be, ServerSubLevel hull, LegRuntime leg, Pose3dc frame, long time) {
@@ -314,6 +425,8 @@ public final class BuiltLegDriver {
       aerowalker.animation.ArmAnimations.apply(be);aerowalker.legs.OffsetterSettings.enforce(be);for(var leg:be.legs)if(leg.arm&&leg.built.dynamicFoot()){int i=leg.built.angles.length-1;leg.built.angles[i]=aerowalker.legs.MotionProfile.blendAngle(leg.built.angles[i],0,dt,12);leg.built.chain.lockJoint(i,leg.built.angles[i]);}
 
       Map<UUID, WalkerCargo.Pose> posed = new HashMap<>();
+      boolean projected = projectedMode(be);
+      if(projected) posed.putAll(projectedGround(be,body,dt));
       if (!Double.isFinite(dt) || dt <= 0 || dt > .1) {
          for(var leg:be.legs){leg.built.prevDesired=null;leg.built.prevDesiredRot=null;aerowalker.legs.RigidPoseBlend.reset(leg.built);}
          return posed;
@@ -332,6 +445,7 @@ public final class BuiltLegDriver {
             for(LegRuntime leg : be.legs) {
                BuiltLeg built = leg.built;
                if (leg.damaged || NativeArmDrive.drive(be,leg,dt)) continue;
+               if(projected && !leg.arm && !leg.heldElsewhere()) continue;
                int n = Math.min(Math.min(built.segments.size(), built.joints.size()), built.segmentOffsets.length);
                if (finite(built.angles) && finite((Vector3dc)body.logicalPose().position())) {
                   if (built.prevDesired == null || built.prevDesired.length != n) {
@@ -529,21 +643,19 @@ public final class BuiltLegDriver {
       if (container != null) {
          boolean changed = false;
          for(LegRuntime leg : be.legs) {
-            boolean damaged = leg.built.passive || leg.built.joints.stream().anyMatch(j->!LegAnchorLinks.jointPresent(level,j)) || leg.built.segments.stream().anyMatch(id -> {
-               ServerSubLevel part = sub(container,id);
-               return part == null || ConstraintGuard.empty(part);
-            });
+            boolean damaged = !(dev.ryanhcode.sable.Sable.HELPER.getContaining(level,be.getBlockPos()) instanceof ServerSubLevel root)
+                || !WalkerStructure.available(level,root,leg);
             if (damaged != leg.damaged) { leg.damaged = damaged; changed = true; }
             if (damaged) { leg.grounded=false; leg.groundSeek=false; leg.actualFoot=null; continue; }
             if (!leg.built.segments.isEmpty()) {
                ServerSubLevel last = sub(container, (UUID)leg.built.segments.get(leg.built.segments.size() - 1));
-               if(!GroundLimbSafety.shoreEligible(be) && hasPoseOverride(leg) && dev.ryanhcode.sable.Sable.HELPER.getContaining(level,be.getBlockPos()) instanceof ServerSubLevel hull){
+               if(((projectedMode(be) && !leg.arm && !leg.heldElsewhere()) || (!GroundLimbSafety.shoreEligible(be) && hasPoseOverride(leg))) && dev.ryanhcode.sable.Sable.HELPER.getContaining(level,be.getBlockPos()) instanceof ServerSubLevel hull){
                   leg.actualFoot=plannedFoot(be,hull,leg);continue;
                }
                leg.actualFoot = last != null ? WalkerFrame.intoFrame(be.toSurface, be.frameScale, last.logicalPose().transformPosition(leg.built.footPlot)) : null;
             }
          }
-         if (changed) LegRuntime.countLegs(be.legs);
+         if (changed) {LegRuntime.countLegs(be.legs);be.invalidateGroundSupport();aerowalker.Propulsion.invalidate(be);}
       }
    }
 
@@ -607,11 +719,15 @@ public final class BuiltLegDriver {
       MassData hullMass = hull.getMassTracker();
       double mass = hullMass != null && !hullMass.isInvalid() ? hullMass.getMass() : (double)0.0F;
 
+      var seen = new java.util.HashSet<UUID>();
+      seen.add(hull.getUniqueId());
       for(LegRuntime leg : be.legs) {
+         if(leg.damaged)continue;
          for(UUID id : leg.built.segments) {
+            if(!seen.add(id))continue;
             ServerSubLevel s = container != null ? sub(container, id) : null;
             MassData m = s != null ? s.getSelfMassTracker() : null;
-            if (m != null && !m.isInvalid()) {
+            if (m != null && !m.isInvalid() && Double.isFinite(m.getMass()) && m.getMass()>0) {
                mass += m.getMass();
             }
          }

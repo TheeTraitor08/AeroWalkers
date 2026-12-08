@@ -19,11 +19,13 @@ public final class WalkerSnap {
     }
     static void release(WalkerCoreBlockEntity core){LAST.values().removeIf(s->s.core==core);}
     public static void afterPhysics(){
+        ProjectedLegSnap.afterPhysics();
         try {
             Set<ServerSubLevel> updated=Collections.newSetFromMap(new IdentityHashMap<>());
             for(var s:LAST.values()) {
                 var c=s.core;var l=s.leg;var b=l.built;var hull=s.hull;
-                if(c.isRemoved()||l.arm||l.damaged||l.grip!=null||!c.legs.contains(l)||ConstraintGuard.empty(hull))continue;
+                if(c.isRemoved()||l.arm||l.damaged||l.grip!=null||!c.legs.contains(l)||ConstraintGuard.empty(hull)
+                    ||!WalkerStructure.rooted(c,hull)||!WalkerStructure.available((net.minecraft.server.level.ServerLevel)c.getLevel(),hull,l))continue;
                 var container=SubLevelContainer.getContainer(hull.getLevel());
                 if(container==null)continue;
                 if(updated.add(hull))container.physicsSystem().updatePose(hull);
@@ -37,7 +39,7 @@ public final class WalkerSnap {
                 }
                 if(!complete)continue;
                 double[] angles=s.angles;
-                if(FootContactDrive.standaloneGround(c)){
+                if(!BuiltLegDriver.projectedMode(c) && FootContactDrive.standaloneGround(c)){
                     boolean solveCurrent=!l.heldElsewhere()&&!c.flying&&!c.folded&&c.groundPoseValid(hull);
                     if(solveCurrent) BuiltLegDriver.solveWalkingPose(c,hull,l,WalkerFrame.pose(hull.logicalPose(),c.toSurface,WalkerFrame.scaleOf(hull.logicalPose())),hull.getLevel().getGameTime());
                     angles=GroundLimbSafety.safePose(c,hull,l,solveCurrent?aerowalker.animation.LegAnimations.pose(c,l,b.angles):s.angles.clone());

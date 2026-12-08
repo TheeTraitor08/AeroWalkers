@@ -21,6 +21,7 @@ public final class Propulsion {
  private static final Map<WalkerCoreBlockEntity,Excluded> EXCLUDED=new WeakHashMap<>();
  private static boolean allowed(WalkerCoreBlockEntity c,Engine e){if(c.isCalcifer()||JetHeat.blocked(c))return false;var x=EXCLUDED.get(c);return x==null||c.getLevel()==null||x.tick()!=c.getLevel().getGameTime()||(x.mask()&(e.electric()?1:2))==0;}
  private static void exclude(WalkerCoreBlockEntity c,int mask){if(c.getLevel()!=null)EXCLUDED.put(c,new Excluded(c.getLevel().getGameTime(),mask));}
+ public static void invalidate(WalkerCoreBlockEntity c){CACHE.remove(c);}
  private Propulsion(){}
  private static boolean submerged(WalkerCoreBlockEntity core,Vec3 point){
   var level=core.getLevel();if(level==null||point==null)return false;
@@ -40,7 +41,7 @@ public final class Propulsion {
 
   if(Sable.HELPER.getContaining(level,core.getBlockPos()) instanceof ServerSubLevel hull){
    for(var holder:hull.getPlot().getLoadedChunks())for(var be:holder.getChunk().getBlockEntities().values()){
-    if(be.isRemoved()||!(be.getBlockState().getBlock() instanceof JetFootBlock)||!seen.add(be.getBlockPos()))continue;
+    if(be.isRemoved()||Sable.HELPER.getContaining(level,be.getBlockPos())!=hull||!(be.getBlockState().getBlock() instanceof JetFootBlock)||!seen.add(be.getBlockPos()))continue;
     var pos=hull.logicalPose().transformPosition(Vec3.atCenterOf(be.getBlockPos()).add(JetOrientation.vector(be.getBlockState()).scale(.4)));
     out.add(new Engine(be,ElectricDrive.ion(be),AmphibiousSupport.isWaterproof(be),submerged(core,pos),true));
    }
